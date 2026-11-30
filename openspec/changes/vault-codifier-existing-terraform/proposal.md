@@ -8,7 +8,7 @@ Stage 1 (`vault-brownfield-research`) turns a live Vault cluster into **new** Te
 - which managed objects have drifted from the code,
 - and what is the smallest safe change that brings the gaps under management.
 
-Nothing in the repository reads existing Terraform. Stage 1 assumes it owns the output, so it cannot be pointed at a code base that already has owners, labels and state. The only related notes are the `moved {}` and `terraform show -json` hints in `tmp/brownfield-discovery-guide.md`.
+Nothing in the repository reads existing Terraform. Stage 1 assumes it owns the output, so it cannot be pointed at a code base that already has owners, labels and state. The only related notes are the `moved {}` and `terraform show -json` hints in `docs/brownfield-discovery-guide.md`.
 
 This change adds that capability. It is kept apart from stage 2 (more resource coverage) and from `vault-codifier-remote-review` (a real cluster) because it differs in kind: its input is someone else's code and state, and its output is a set of proposals that never edit that code.
 
