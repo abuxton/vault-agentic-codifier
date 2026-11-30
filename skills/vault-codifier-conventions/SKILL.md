@@ -30,7 +30,7 @@ carrying its own copy. If a rule here conflicts with a skill, this file wins.
    |---|---|
    | `vault_namespace` | `codification-namespaces` |
    | `vault_policy`, `vault_egp_policy`, `vault_rgp_policy` | `codification-policies` |
-   | `vault_auth_backend` and auth roles/config | `codification-auth-mounts` (top-level OIDC/LDAP in `admin`: `codification-admin-config`) |
+   | `vault_auth_backend`, auth roles and config, `vault_token_auth_backend_role` | `codification-auth-mounts` (human OIDC, JWT and LDAP **in the `admin` namespace**: `codification-admin-config`) |
    | `vault_mount` and engine config | `codification-secrets-engines` |
    | `vault_identity_*` | `codification-teams` |
    | `vault_audit`, `vault_quota_*`, system `vault_generic_endpoint` | `codification-root-config` |

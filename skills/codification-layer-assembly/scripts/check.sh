@@ -22,8 +22,9 @@ owner() {
     vault_kv_secret_v2|vault_kv_secret|vault_generic_secret|vault_approle_auth_backend_role_secret_id) echo forbidden ;;
     vault_namespace) echo namespaces ;;
     vault_policy|vault_egp_policy|vault_rgp_policy) echo policies ;;
-    vault_jwt_auth_backend*|vault_ldap_auth_backend*) echo admin-config ;;
-    vault_auth_backend|vault_approle_auth_backend*) echo auth-mounts ;;
+    # human auth: admin-config in the `admin` namespace, auth-mounts elsewhere (CAP-010 AC6; checked below)
+    vault_jwt_auth_backend*|vault_ldap_auth_backend*) echo "admin-config auth-mounts" ;;
+    vault_auth_backend|vault_approle_auth_backend*|vault_kubernetes_auth_backend*|vault_aws_auth_backend*|vault_token_auth_backend_role) echo auth-mounts ;;
     vault_mount|vault_kv_secret_backend_v2|vault_pki_secret_backend*|vault_database_secret_backend*|vault_aws_secret_backend*|vault_transit_secret_backend*|vault_ssh_secret_backend*) echo secrets-engines ;;
     vault_identity_*) echo teams ;;
     vault_audit|vault_quota_*|vault_generic_endpoint) echo root-config ;;
@@ -46,9 +47,10 @@ for L in "$OUT"/*/; do
     if [ "$(head -n 1 "$f")" != "$HEADER" ]; then viol "$name/$b: provenance header missing"; fi
     cap=$(sed -n 's/^# Capability: //p' "$f" | head -n 1)
     [ -n "$cap" ] || viol "$name/$b: no '# Capability:' header line"
-    # type label capability file
-    awk -v cap="$cap" -v file="$name/$b" '
-      /^resource "/ { t=$2; l=$3; gsub(/"/,"",t); gsub(/"/,"",l); print t, l, cap, file >> "'"$tmp"'/res" }
+    fns=$(sed -n 's/^# Namespace: //p' "$f" | head -n 1)
+    # type label capability file namespace
+    awk -v cap="$cap" -v file="$name/$b" -v fns="$fns" '
+      /^resource "/ { t=$2; l=$3; gsub(/"/,"",t); gsub(/"/,"",l); print t, l, cap, file, fns >> "'"$tmp"'/res" }
       /^import \{/ { inimp=1 }
       inimp && /^  to = / { split($3,a,"."); print a[1], a[2], cap, file >> "'"$tmp"'/imp"; inimp=0 }
     ' "$f"
@@ -56,11 +58,17 @@ for L in "$OUT"/*/; do
 
   # ownership and forbidden types (resources and imports)
   for kind in res imp; do
-    while read -r t l cap file; do
+    while read -r t l cap file fns; do
       o=$(owner "$t")
       case "$o" in
         forbidden) viol "$file: forbidden $t.$l" ;;
         unowned)   viol "$file: $t.$l has no owning capability" ;;
+        "admin-config auth-mounts")
+          case "$cap" in
+            admin-config) [ "$kind" = imp ] || [ "$fns" = admin ] || viol "$file: $t.$l is in namespace '$fns' and belongs to 'auth-mounts', not 'admin-config'" ;;
+            auth-mounts)  [ "$kind" = imp ] || [ "$fns" != admin ] || viol "$file: $t.$l is in the admin namespace and belongs to 'admin-config', not 'auth-mounts'" ;;
+            *) viol "$file: $t.$l belongs to 'admin-config' or 'auth-mounts' but the file is '$cap'" ;;
+          esac ;;
         *) [ "$o" = "$cap" ] || viol "$file: $t.$l belongs to '$o' but the file is '$cap'" ;;
       esac
     done < "$tmp/$kind"

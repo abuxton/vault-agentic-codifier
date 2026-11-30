@@ -112,6 +112,11 @@ R write -namespace=admin identity/mfa/method/okta name=okta-fix org_name=synthet
 PING=$(printf '#PingID properties\nuse_base64_key=cGluZ2lkLWZpeHR1cmU=\nuse_signature=true\ntoken=%s-pt\nidp_url=https://idpxnyl3m.pingidentity.com/pingid\norg_alias=synthetic-org\nadmin_url=https://idpxnyl3m.pingidentity.com/pingid\nauthenticator_url=https://authenticator.pingone.com/pingid/ppm\n' "$MARK" | base64 | tr -d '\n')
 R write -namespace=admin identity/mfa/method/pingid name=pingid-fix "settings_file_base64=$PING" >/dev/null
 rec $S fixture-mfa PASS "duo, okta and pingid methods with marker key values"
+# CAP-010: ldap, kubernetes, aws, cert, jwt, oidc and a token role in a tenant namespace, every credential field a marker
+. "$sk/validation-variants/scripts/fixture-auth-config.sh"
+if VAULT_TOKEN=root fixture_auth_config admin/app-billing "$MARK" "$WORK/fx"; then
+  rec $S fixture-auth-config PASS "ldap, kubernetes, aws, cert, jwt, oidc and a token role in admin/app-billing with marker credentials"
+else rec $S fixture-auth-config FAIL "fixture_auth_config failed"; exit 1; fi
 
 export EXPORTER_TOKEN; EXPORTER_TOKEN=$(exporter_token) || { rec $S exporter-login FAIL "AppRole login failed"; exit 1; }
 RAW=$WORK/v/raw; mkdir -p "$WORK/v"
@@ -158,10 +163,34 @@ ok $S CAP-009-AC3-nodefault "none of the four MFA variables has a default" \
 ok $S CAP-003-AC4 "ghost-role keeps literal does-not-exist and coverage.md reports it" \
   bash -c "grep -q 'policy not in namespace: does-not-exist' $T/auth-mounts/coverage.md"
 
+# CAP-010 (auth method configuration). F is the tenant file; the alias is the owning namespace's.
+F=$T/seed/admin_app_billing_auth_mounts.tf
+ok $S CAP-010-AC1 "ldap (group, user), kubernetes (config, 2 roles), aws (client, role), jwt and oidc (roles) emitted under provider vault.admin_app_billing" \
+  bash -c "for r in vault_ldap_auth_backend vault_ldap_auth_backend_group vault_ldap_auth_backend_user vault_kubernetes_auth_backend_config vault_aws_auth_backend_client vault_aws_auth_backend_role vault_jwt_auth_backend vault_jwt_auth_backend_role; do grep -q \"^resource \\\"\$r\\\"\" $F || exit 1; done; [ \$(grep -c '^resource \"vault_kubernetes_auth_backend_role\"' $F) = 2 ] && [ \$(grep -c 'provider *= vault.admin_app_billing' $F) -ge 14 ]"
+ok $S CAP-010-AC1-cert "cert mount is vault_auth_backend; the cert role is not emitted and coverage.md says review manually" \
+  bash -c "grep -q 'resource \"vault_auth_backend\" \"admin_app_billing_cert\"' $F && ! grep -rq 'vault_cert_auth_backend_role' $T --include=*.tf && grep -q 'cert role(s) not codified: review manually' $T/auth-mounts/coverage.md"
+ok $S CAP-010-AC2 "bindpass, reviewer JWT, AWS keys, header value and OIDC secret are sensitive variables with no default; the marker is in no file" \
+  bash -c "! grep -rqI -- $MARK $T $RAW && [ \$(grep -c '^variable \"admin_app_billing_' $F) = 6 ] && [ \$(awk '/^variable /{v=1} v&&/sensitive *= *true/{n++} /^}/{v=0} END{print n+0}' $F) = 6 ] && ! awk '/^variable /{v=1} v&&/default/{f=1} /^}/{v=0} END{exit !f}' $F && grep -q 'bindpass *= var\\.' $F && grep -q 'token_reviewer_jwt *= var\\.' $F && grep -q 'secret_key *= var\\.' $F"
+ok $S CAP-010-AC2-ignore "each credential argument is listed in ignore_changes" \
+  bash -c "grep -q 'ignore_changes = \[bindpass, disable_remount\]' $F && grep -q 'ignore_changes = \[token_reviewer_jwt\]' $F && grep -q 'ignore_changes = \[access_key, secret_key, iam_server_id_header_value\]' $F"
+ok $S CAP-010-AC3 "userpass (outside the slice) is vault_auth_backend and listed for manual review" \
+  bash -c "grep -q 'userpass.*review manually' $T/auth-mounts/coverage.md"
+ok $S CAP-010-AC4 "kubernetes role naming does-not-exist-k8s keeps the literal and coverage.md flags it" \
+  bash -c "grep -q '\"does-not-exist-k8s\"' $F && grep -q 'policy not in namespace: does-not-exist-k8s' $T/auth-mounts/coverage.md"
+ok $S CAP-010-AC5 "the token role is vault_token_auth_backend_role with an import; no token resource" \
+  bash -c "grep -q 'resource \"vault_token_auth_backend_role\" \"admin_app_billing_token_synthetic_ci\"' $F && grep -q 'auth/token/roles/synthetic-ci' $T/seed/imports_auth_mounts.tf && ! grep -rqE '^resource \"vault_token\"' $T --include=*.tf"
+ok $S CAP-010-AC6 "human auth: admin keeps oidc in admin-config; tenant oidc and ldap are in auth-mounts only; each label is declared once" \
+  bash -c "grep -q 'vault_jwt_auth_backend\" \"admin_oidc\"' $T/admin/human_auth.tf && ! grep -q 'admin_app_billing_oidc' $T/admin/*.tf && [ \$(grep -rh '^resource \"vault_jwt_auth_backend\" \"admin_app_billing_oidc\"' $T --include=*.tf | wc -l) = 1 ]"
+ok $S CAP-010-AC1-imports "every CAP-010 resource has an import block with the verified id" \
+  bash -c "I=$T/seed/imports_auth_mounts.tf; for id in auth/ldap/groups/synthetic-ldap-admins auth/ldap/users/synthetic-alice auth/kubernetes/config auth/kubernetes/role/synthetic-app auth/aws/config/client auth/aws/role/synthetic-iam auth/jwt/role/synthetic-ci auth/oidc/role/synthetic-reader; do grep -q \"id = \\\"\$id\\\"\" \$I || exit 1; done"
+
 bash "$sk/validation-static-gate/scripts/gate.sh" "$T" >"$WORK/gate.log" 2>&1; ec=$?
 ok $S CAC1 "static gate exit 0 (got $ec)" test "$ec" = 0
 VAULT_TOKEN=root TF_VAR_admin_oidc_oidc_client_secret=$PH TF_VAR_admin_duo_integration_key=$PH TF_VAR_admin_duo_secret_key=$PH \
   TF_VAR_admin_okta_api_token=$PH TF_VAR_admin_pingid_settings_file_base64=$PH \
+  TF_VAR_admin_app_billing_ldap_bindpass=$PH TF_VAR_admin_app_billing_kubernetes_token_reviewer_jwt=$PH \
+  TF_VAR_admin_app_billing_aws_access_key=$PH TF_VAR_admin_app_billing_aws_secret_key=$PH \
+  TF_VAR_admin_app_billing_aws_iam_server_id_header_value=$PH TF_VAR_admin_app_billing_oidc_oidc_client_secret=$PH \
   bash "$sk/validation-zero-diff/scripts/zero-diff.sh" "$T" "$WORK/v/validation" >"$WORK/zd.log" 2>&1; ec=$?
 ok $S CAC2 "zero-diff exit 0 in every layer (got $ec); $(grep -c ': pass' "$WORK/zd.log") capabilities pass" test "$ec" = 0
 VAULT_CONTAINER=$VAR bash "$sk/validation-readonly-secrets/scripts/verify.sh" "$T" "$RAW" "$WORK/v/validation" "$WORK/v/run_report.json" >"$WORK/vf.log" 2>&1; ec=$?
@@ -169,6 +198,9 @@ ok $S "CAC3+CAC4" "read-only and no-secrets exit 0 (got $ec); $(grep -c '^PASS' 
 
 # ============================== Scenario 2: restricted token ==============================
 S=restricted-403
+# The copied harness has a global rate limit (1000/60s); scenario 1 now makes enough requests to trip it. Throwaway cluster only.
+sleep 62   # let the block interval expire, then remove the quota so it cannot trip again
+R delete sys/quotas/rate-limit/global-rate-limit >/dev/null 2>&1 || true
 R policy write zz-deny-sys - >/dev/null <<<'path "sys/quotas/config" { capabilities = ["deny"] }
 path "sys/config/ui/headers" { capabilities = ["deny"] }
 path "sys/config/ui/headers/*" { capabilities = ["deny"] }'

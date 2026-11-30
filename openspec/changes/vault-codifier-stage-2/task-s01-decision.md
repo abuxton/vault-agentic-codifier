@@ -103,3 +103,13 @@ Verified on a throwaway Vault 2.2.2+ent container in `admin/platform` (fixture: 
 
 The exporter policy had `auth/+/role`, `auth/+/role/*` and `auth/+/config` only. LDAP groups and users, cert roles, token roles and the AWS client need extra read and list grants (TASK-S05).
 
+
+## 7. Outcome of TASK-S05 (CAP-010)
+
+- **Exporter grants applied** (`test/terraform/admin/policies/exporter.hcl`, read and list only, all four namespace depths): `auth/+/config/client`, `auth/+/groups`, `auth/+/groups/*`, `auth/+/users`, `auth/+/users/*`, `auth/+/certs`, `auth/+/certs/*`, `auth/token/roles` and `auth/token/roles/*`. Writes and the policy-deny checks are unchanged. Applied to the committed harness with `vault policy write`.
+- **Masking**: discovery never stores a credential. AWS `config/client` returns `access_key` in clear, so it is replaced by an `access_key_set` boolean; the IAM server-id header becomes `iam_server_id_header_set`. The Kubernetes reviewer JWT and LDAP `bindpass` are never returned.
+- **Cert exception**: provider 4.8.0 has no importer for `vault_cert_auth_backend_role`. The mount is a `vault_auth_backend`; roles are listed in `coverage.md` as review manually.
+- **Bug fixed**: `resolve_aws_unique_ids = false` was emitted as `true`, because jq `false // true` is `true`. The generator now tests `== false`.
+- **Ownership split**: OIDC, JWT and LDAP in `admin` stay with `codification-admin-config`; the same types in other namespaces belong to `codification-auth-mounts`. `check.sh` resolves this from the `# Namespace:` header.
+- **Variant run**: CAP-010 AC1 to AC7 pass on a throwaway cluster (`run-variants.sh`). `spec-check.sh` criteria for CAP-010 are deferred to TASK-S07.
+- **Test fix**: the copied harness carries a global rate limit; the restricted-403 scenario now waits for the block and deletes the quota on the throwaway cluster.

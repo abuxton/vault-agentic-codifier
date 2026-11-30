@@ -112,7 +112,7 @@ All 34 stage-1 tasks are done and published on `main`. Stage 2 is on `feature/16
 | S02 Synthetic EGP, RGP and TOTP MFA fixtures | Done (`f624f82`) |
 | S03 Sentinel EGP and RGP (CAP-008) | Done (`3188dca`, `f332cf5`) |
 | S04 MFA methods and login enforcement (CAP-009) | Done (`97707a4`) |
-| S05 Auth method configuration (CAP-010) | In progress: import ids verified, fixture written; discovery and generator to do. Cert roles cannot be imported in provider 4.8.0, so they are listed for manual review. |
+| S05 Auth method configuration (CAP-010) | Done. LDAP, Kubernetes, AWS, JWT/OIDC outside `admin` and token roles are discovered with credentials masked and codified; cert roles are listed for manual review (provider 4.8.0 cannot import them). Variant run covers CAP-010 AC1 to AC7. `spec-check` criteria for CAP-010 move to S07. |
 | S06 to S10 | Pending (S06 ready; S07 to S10 blocked) |
 
 `spec-check` is 51 criteria and its self-test injects 17 faults. The last full `make codify-test`, `make spec-check-selftest` and `make variants` were green at `97707a4`. Resume instructions are in [`HANDOFF.md`](HANDOFF.md) section 0.

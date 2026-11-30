@@ -7,6 +7,7 @@ Throwaway containers on 127.0.0.1:18200 and :18201; the committed harness on 820
 | variant | seed | PASS | harness layers applied to the throwaway cluster |
 | variant | fixture | PASS | oidc+role+external group/alias, userpass, pki, database, nested namespace, default-readonly x2, dangling role |
 | variant | fixture-mfa | PASS | duo, okta and pingid methods with marker key values |
+| variant | fixture-auth-config | PASS | ldap, kubernetes, aws, cert, jwt, oidc and a token role in admin/app-billing with marker credentials |
 | variant | discovery | PASS | orchestrator exit 0 (got 0) |
 | variant | assemble | PASS | assemble.sh exit 0 (got 0): assembly: ok |
 | variant | CAP-002-AC4 | PASS | one vault_jwt_auth_backend type=oidc with oidc_discovery_url |
@@ -22,6 +23,15 @@ Throwaway containers on 127.0.0.1:18200 and :18201; the committed harness on 820
 | variant | CAP-009-AC3-keys | PASS | duo, okta and pingid key arguments are variables with ignore_changes; no marker in any file |
 | variant | CAP-009-AC3-nodefault | PASS | none of the four MFA variables has a default |
 | variant | CAP-003-AC4 | PASS | ghost-role keeps literal does-not-exist and coverage.md reports it |
+| variant | CAP-010-AC1 | PASS | ldap (group, user), kubernetes (config, 2 roles), aws (client, role), jwt and oidc (roles) emitted under provider vault.admin_app_billing |
+| variant | CAP-010-AC1-cert | PASS | cert mount is vault_auth_backend; the cert role is not emitted and coverage.md says review manually |
+| variant | CAP-010-AC2 | PASS | bindpass, reviewer JWT, AWS keys, header value and OIDC secret are sensitive variables with no default; the marker is in no file |
+| variant | CAP-010-AC2-ignore | PASS | each credential argument is listed in ignore_changes |
+| variant | CAP-010-AC3 | PASS | userpass (outside the slice) is vault_auth_backend and listed for manual review |
+| variant | CAP-010-AC4 | PASS | kubernetes role naming does-not-exist-k8s keeps the literal and coverage.md flags it |
+| variant | CAP-010-AC5 | PASS | the token role is vault_token_auth_backend_role with an import; no token resource |
+| variant | CAP-010-AC6 | PASS | human auth: admin keeps oidc in admin-config; tenant oidc and ldap are in auth-mounts only; each label is declared once |
+| variant | CAP-010-AC1-imports | PASS | every CAP-010 resource has an import block with the verified id |
 | variant | CAC1 | PASS | static gate exit 0 (got 0) |
 | variant | CAC2 | PASS | zero-diff exit 0 in every layer (got 0); 7 capabilities pass |
 | variant | CAC3+CAC4 | PASS | read-only and no-secrets exit 0 (got 0); 13 checks pass |

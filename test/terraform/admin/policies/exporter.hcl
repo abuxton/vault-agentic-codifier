@@ -83,6 +83,44 @@ path "auth/+/config" {
   capabilities = ["read"]
 }
 
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "auth/token/roles/*" {
+  capabilities = ["read"]
+}
+
 path "+/sys/auth" {
   capabilities = ["read"]
 }
@@ -108,6 +146,44 @@ path "+/auth/+/role/*" {
 }
 
 path "+/auth/+/config" {
+  capabilities = ["read"]
+}
+
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/auth/token/roles/*" {
   capabilities = ["read"]
 }
 
@@ -139,6 +215,44 @@ path "+/+/auth/+/config" {
   capabilities = ["read"]
 }
 
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/token/roles/*" {
+  capabilities = ["read"]
+}
+
 path "+/+/+/sys/auth" {
   capabilities = ["read"]
 }
@@ -164,6 +278,44 @@ path "+/+/+/auth/+/role/*" {
 }
 
 path "+/+/+/auth/+/config" {
+  capabilities = ["read"]
+}
+
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/+/+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/token/roles/*" {
   capabilities = ["read"]
 }
 

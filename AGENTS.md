@@ -64,7 +64,7 @@ One resource type has exactly one owning skill. The rule lives in [`vault-codifi
 |---|---|
 | `vault_namespace` | `codification-namespaces` |
 | `vault_policy`, `vault_egp_policy`, `vault_rgp_policy` | `codification-policies` |
-| `vault_auth_backend`, auth roles and config | `codification-auth-mounts` (human OIDC, JWT and LDAP in `admin`: `codification-admin-config`) |
+| `vault_auth_backend`, auth roles and config, `vault_token_auth_backend_role` | `codification-auth-mounts` (human OIDC, JWT and LDAP in the `admin` namespace: `codification-admin-config`) |
 | `vault_mount`, engine config | `codification-secrets-engines` |
 | `vault_identity_*` | `codification-teams` |
 | `vault_audit`, `vault_quota_*`, system `vault_generic_endpoint` | `codification-root-config` |

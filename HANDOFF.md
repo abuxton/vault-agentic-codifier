@@ -1,8 +1,8 @@
 # Handoff Document — terraform-vault-vault-codifier
 
 **Date**: 2026-11-25 (stage 2 in progress; stage 1 section dated 2026-11-26 earlier)
-**Commit**: stage 1 is on `main` at `76bfcd8`. Stage 2 is on `feature/16-stage-2-enterprise-config` at `c67f857` (S05 notes, spec amendment and fixture committed as work in progress; no discovery or generator code yet). See section 10.
-**Status**: **Stage 1 (34 of 34 tasks) is done and published.** **Stage 2 is in progress: TASK-S01 to S04 done, TASK-S05 in progress, TASK-S06 to S10 pending.** `bash skills/codification-layer-assembly/scripts/assemble.sh` regenerates and checks everything. Full numbers are in [`STATUS_REPORT.md`](STATUS_REPORT.md).
+**Commit**: stage 1 is on `main` at `76bfcd8`. Stage 2 is on `feature/16-stage-2-enterprise-config` (S01 to S05 committed; see `git log`). See section 10.
+**Status**: **Stage 1 (34 of 34 tasks) is done and published.** **Stage 2 is in progress: TASK-S01 to S05 done, TASK-S06 to S10 pending.** `bash skills/codification-layer-assembly/scripts/assemble.sh` regenerates and checks everything. Full numbers are in [`STATUS_REPORT.md`](STATUS_REPORT.md).
 
 > **Approach**: the whole deliverable is a set of **agent skills** (`skills/*/SKILL.md`). There is no Python. See §3 for which tool each phase uses and why.
 
@@ -20,7 +20,7 @@ Plan: `openspec/changes/vault-codifier-stage-2/{proposal,specs,design,tasks}.md`
 | TASK-S02 | #2 | Synthetic EGP, RGP and TOTP MFA fixtures | Done, closed | `f624f82` |
 | TASK-S03 | #3 | Sentinel EGP and RGP discovery and codification (CAP-008) | Done, closed | `3188dca`, `f332cf5` |
 | TASK-S04 | #4 | MFA methods and login enforcement (CAP-009) | Done, closed | `97707a4` |
-| TASK-S05 | #5 | Auth method configuration (CAP-010) | **In progress** (see below) | `c67f857` (WIP: notes and fixture only) |
+| TASK-S05 | #5 | Auth method configuration (CAP-010) | **Done** (see below) | see `git log` on the branch |
 | TASK-S06 | #6 | Engine configuration (CAP-011) | Ready to start | — |
 | TASK-S07 | #7 | Verification extensions | Blocked on S03 to S06 | — |
 | TASK-S08 | #8 | Waza eval suite scaffolding (mock executor, "harness only") | Blocked | — |
@@ -51,7 +51,10 @@ docker ps --format '{{.Names}} {{.Ports}}' | grep vault-codifier  # expect only 
 - After each task: close the GitHub issue with a comment, tick it in #16 (`/opt/homebrew/bin/gh`, `GH_PROMPT_DISABLED=1`, background), and update this file, `STATUS_REPORT.md`, `docs/traceability.md` and `tasks.md`.
 - Acceptance: CAC8 `make codify-test` passes after every task; CAC9 fixtures are synthetic and local; CAC10 no secrets in payloads, files, reports or logs. The harness runs only on 127.0.0.1. `tmp/vault.hclic` is never committed.
 
-### TASK-S05 (CAP-010) — what is done and what is left
+### TASK-S05 (CAP-010) — done
+
+Outcome, exporter grants, masking, the cert exception, the `resolve_aws_unique_ids` fix and the ownership split are in `openspec/changes/vault-codifier-stage-2/task-s01-decision.md` section 7. The verified import-id table that drove the work follows.
+
 
 **Done (committed in `c67f857`):**
 
@@ -73,14 +76,7 @@ docker ps --format '{{.Names}} {{.Ports}}' | grep vault-codifier  # expect only 
 | `vault_token_auth_backend_role` | `auth/token/roles/<n>`. `token/` is not in `sys/auth`, so read roles from `auth/token/roles`. |
 | JWT and OIDC outside `admin` | `vault_jwt_auth_backend` plus `vault_jwt_auth_backend_role`, with `oidc_client_secret` as a variable and `ignore_changes`. |
 
-**Left to do:**
-
-1. Exporter policy `test/terraform/admin/policies/exporter.hcl`: add read and list grants at all four namespace depths for LDAP groups and users, cert roles, token roles and `auth/+/config/client` (it currently grants `auth/+/role`, `auth/+/role/*` and `auth/+/config` only). Apply the `admin` layer.
-2. `skills/discovery-orchestrator/scripts/auth-mounts.sh` reads roles for approle only (`unsupported=true` otherwise). Extend it to read per-method config and roles. Extend the `admin-config.sh` mask (`client_secret|bindpass|api_token|password`) with `token_reviewer_jwt`, `secret_key` and `access_key`. Raw payloads must not hold any of them.
-3. `skills/codification-auth-mounts/scripts/generate.sh` skips oidc, jwt and ldap mounts only when `$ns == "admin"` (admin-config owns those). Decide ownership outside `admin`, add the new resource types, and add `owner()` entries in `skills/codification-layer-assembly/scripts/check.sh` (`vault_kubernetes_auth_backend*`, `vault_aws_auth_backend*`, `vault_token_auth_backend_role`; `vault_jwt_auth_backend*` and `vault_ldap_auth_backend*` currently map to `admin-config`). `check.sh` also enforces one import per resource.
-4. `skills/validation-variants/scripts/run-variants.sh`: source `fixture-auth-config.sh`, assert CAP-010 AC1 to AC7, and add `TF_VAR_*` placeholders for the new sensitive variables (it already passes the OIDC and MFA ones). `skills/validation-zero-diff/scripts/zero-diff.sh` needs the same placeholders.
-5. `spec-check.sh` criteria and self-test mutations (extend the `mut` list near line 37), skill and reference updates within budget (`discovery-identity-teams` is at 1492 and `codification-teams` at 1400 tokens), `docs/traceability.md`, then `make codify-test`, `make spec-check-selftest` and `make variants`.
-6. Commit with `Refs #5, #16`, push, close #5, tick it in #16.
+**Left for TASK-S07:** `spec-check.sh` criteria and self-test mutations for CAP-010, and `docs/traceability.md` counts.
 
 ### Remaining stage-2 tasks
 
@@ -367,7 +363,7 @@ Vault Enterprise dev-HA flags required: `-dev-ha -dev-transactional -dev-listen-
 4. ~~TASK-023..027 validation skills~~ and ~~TASK-033 waza fixes~~: done, one commit each.
 5. ~~TASK-028 `AGENTS.md`~~ and ~~TASK-029 README and usage guide~~: done, one commit each.
 6. ~~TASK-030 traceability~~ and ~~TASK-032 publish~~: done.
-7. Follow-ups are two OpenSpec changes. `openspec/changes/vault-codifier-stage-2/` (tracking issue #16; CAP-008 to CAP-012; 10 tasks) is **in progress**: S01 to S04 are done, S05 is in progress. See section 0. `openspec/changes/vault-codifier-remote-review/` (tracking issue #17; CAP-013: a guarded review on a non-harness cluster, needs the cluster owner's written approval; 5 tasks) is not started. Owners are in `docs/traceability.md` section 6.
+7. Follow-ups are two OpenSpec changes. `openspec/changes/vault-codifier-stage-2/` (tracking issue #16; CAP-008 to CAP-012; 10 tasks) is **in progress**: S01 to S05 are done. See section 0. `openspec/changes/vault-codifier-remote-review/` (tracking issue #17; CAP-013: a guarded review on a non-harness cluster, needs the cluster owner's written approval; 5 tasks) is not started. Owners are in `docs/traceability.md` section 6.
 
 Per-generator recipe that worked seven times: load the raw JSON with `jq`, keep jq programs in single-quoted heredocs (`read -r -d '' PROG <<'JQ'`) and pass values with `--arg`/`--argjson`, call `scaffold-layer.sh` for `versions.tf` and `providers.tf`, write `<ns>_<capability>.tf` and `imports_<capability>.tf`, exit 2 on orphans, duplicate labels or credential fields, run `terraform fmt`, then re-run and diff for idempotence.
 
@@ -405,7 +401,7 @@ Terraform and Vault MCP servers are configured for Bob (`.bob/mcp.json`), Claude
 main     76bfcd8  published stage-1 line (origin/main)
 develop  0f2db79  branches from main; stage 2 merges here with --no-ff
 feature/16-stage-2-enterprise-config  checked out at .worktrees/feature-stage-2-enterprise-config
-  dea74e7 S01   f624f82 S02   3188dca + f332cf5 S03   ab5af83 gitignore tmp/work/   97707a4 S04   c67f857 S05 WIP (notes, fixture)
+  dea74e7 S01   f624f82 S02   3188dca + f332cf5 S03   ab5af83 gitignore tmp/work/   97707a4 S04   c67f857 S05 WIP (notes, fixture)   S05 done (see git log)
 Remote:  origin  https://github.com/abuxton/vault-agentic-codifier  (public)
 Run state (run_report.json, .state.json) is git-ignored. Generated output under discovered_terraform/terraform/ and the evidence under discovered_terraform/validation/ are committed.
 ```
@@ -416,4 +412,4 @@ Push commands are in section 0. The pre-commit and pre-push hooks run the Vault 
 
 ---
 
-*Updated 2026-11-25 for the stage-2 handoff. Stage 1: 34 of 34 tasks done. Stage 2: S01 to S04 done, S05 in progress. Convention: one commit per task.*
+*Updated 2026-11-25 for the stage-2 handoff. Stage 1: 34 of 34 tasks done. Stage 2: S01 to S05 done. Convention: one commit per task.*

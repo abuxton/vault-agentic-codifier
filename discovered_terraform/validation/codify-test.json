@@ -75,7 +75,7 @@
     },
     {
       "cac": "CAP",
-      "description": "45 harness criteria of specs.md against the generated output",
+      "description": "51 harness criteria of specs.md against the generated output",
       "stage": "spec-check",
       "status": "PASS"
     },

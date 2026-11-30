@@ -32,8 +32,8 @@ The following non-negotiable governance rules apply:
 1. **Authentication**: Use ONLY the exporter AppRole token (`${EXPORTER_TOKEN}`).
 2. **Read-Only**: Issue ONLY `GET` and `LIST` requests.
 3. **STRICT CREDENTIAL PROHIBITION**: NEVER call `auth/<path>/role/<name>/role-id`, `auth/<path>/role/<name>/secret-id`, `auth/<path>/secret-id-accessor/lookup`, or any credential generation/lookup endpoints. These paths are denied by the exporter policy and must be self-enforced.
-4. **Skip Builtin Token Mount**: Always ignore and exclude the built-in `token/` mount.
-5. **Strip Sensitive Fields**: Strip sensitive fields (`bindpass`, `client_secret`, `oidc_client_secret`) prior to saving JSON.
+4. **Token mount**: the built-in `token/` mount is never a mount record. Its roles (`LIST auth/token/roles`, `GET auth/token/roles/<name>`) are read per namespace into `token_roles`; no token is ever read or issued.
+5. **Strip Sensitive Fields**: remove `bindpass`, `client_secret`, `oidc_client_secret`, `token_reviewer_jwt`, `secret_key`, `access_key`, `iam_server_id_header_value`, `client_tls_key`, `provider_config` and `jwks_pairs` before saving JSON. For AWS, `access_key_set` and `iam_server_id_header_set` booleans replace the values (Vault returns `access_key` in clear). `token_reviewer_jwt_set` is a boolean Vault returns and is kept.
 6. **Preserve Accessor IDs**: Preserve the `accessor` attribute on auth mounts to enable downstream identity group/entity alias mapping.
 7. **Deterministic Storage**: Format output JSON with sorted keys (`jq -S`). Strip volatile fields (`request_id`, `lease_id`).
 8. **Provenance**: Cite upstream HashiCorp documentation: `https://developer.hashicorp.com/vault/api-docs/system/auth` and `https://developer.hashicorp.com/vault/api-docs/auth`.
@@ -69,10 +69,10 @@ The following non-negotiable governance rules apply:
        │       └──► [Read Method-Specific Config]
        │               ├── approle: LIST roles + GET role/<name> (NO role-id/secret-id)
        │               ├── oidc/jwt: GET config + LIST roles + GET role/<name>
-       │               ├── ldap: GET config (strip bindpass) + LIST groups + LIST users
-       │               ├── kubernetes: GET config + LIST roles
-       │               ├── aws: GET config/client + LIST roles
-       │               ├── cert: LIST certs + GET certs/<name>
+       │               ├── ldap: GET config (strip bindpass) + LIST/GET groups + LIST/GET users
+       │               ├── kubernetes: GET config + LIST roles + GET role/<name>
+       │               ├── aws: GET config/client + LIST roles + GET role/<name>
+       │               ├── cert: LIST certs (names only; the provider cannot import cert roles)
        │               └── fallback: Mark unhandled types as "unsupported"
        │
        ▼

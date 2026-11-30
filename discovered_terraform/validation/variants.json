@@ -19,6 +19,12 @@
       "status": "PASS"
     },
     {
+      "check": "fixture-auth-config",
+      "detail": "ldap, kubernetes, aws, cert, jwt, oidc and a token role in admin/app-billing with marker credentials",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
       "check": "discovery",
       "detail": "orchestrator exit 0 (got 0)",
       "scenario": "variant",
@@ -105,6 +111,60 @@
     {
       "check": "CAP-003-AC4",
       "detail": "ghost-role keeps literal does-not-exist and coverage.md reports it",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC1",
+      "detail": "ldap (group, user), kubernetes (config, 2 roles), aws (client, role), jwt and oidc (roles) emitted under provider vault.admin_app_billing",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC1-cert",
+      "detail": "cert mount is vault_auth_backend; the cert role is not emitted and coverage.md says review manually",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC2",
+      "detail": "bindpass, reviewer JWT, AWS keys, header value and OIDC secret are sensitive variables with no default; the marker is in no file",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC2-ignore",
+      "detail": "each credential argument is listed in ignore_changes",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC3",
+      "detail": "userpass (outside the slice) is vault_auth_backend and listed for manual review",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC4",
+      "detail": "kubernetes role naming does-not-exist-k8s keeps the literal and coverage.md flags it",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC5",
+      "detail": "the token role is vault_token_auth_backend_role with an import; no token resource",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC6",
+      "detail": "human auth: admin keeps oidc in admin-config; tenant oidc and ldap are in auth-mounts only; each label is declared once",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-010-AC1-imports",
+      "detail": "every CAP-010 resource has an import block with the verified id",
       "scenario": "variant",
       "status": "PASS"
     },
@@ -241,7 +301,7 @@
     },
     {
       "fail": 0,
-      "pass": 21,
+      "pass": 31,
       "scenario": "variant"
     }
   ],
