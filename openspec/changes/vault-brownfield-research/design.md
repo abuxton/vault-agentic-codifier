@@ -42,10 +42,10 @@ graph TD
     subgraph Phase 2: Research
         C --> D(Architect & Tech Writer Agents)
         D -->|Structural Correlation & Policy Parsing| E[Research Artifacts tmp/]
-        E1[tmp/domain-model.md]
-        E2[tmp/terraform-resource-map.md]
-        E3[tmp/brownfield-discovery-guide.md]
-        E4[tmp/hvd-alignment-matrix.md]
+        E1[docs/domain-model.md]
+        E2[docs/terraform-resource-map.md]
+        E3[docs/brownfield-discovery-guide.md]
+        E4[docs/hvd-alignment-matrix.md]
         E --> E1 & E2 & E3 & E4
     end
 
@@ -320,25 +320,25 @@ discovered_terraform/
 
 The **Technical Writer** produces four Markdown files under `tmp/` summarizing the cluster's brownfield configuration before generating Terraform HCL.
 
-### 8.1 `tmp/domain-model.md`
+### 8.1 `docs/domain-model.md`
 - **Schema**:
   - **Organization Boundary**: Logical tenant hierarchy (namespaces and parent-child relationships).
   - **Actors**: Human identities, groups, and automated system service accounts.
   - **Authorization**: Active policy matrix detailing roles and allowed API pathways.
   - **Secrets Inventory**: Active secrets engines, types, and mount points.
 
-### 8.2 `tmp/terraform-resource-map.md`
+### 8.2 `docs/terraform-resource-map.md`
 - **Schema**:
   - A comprehensive inventory table detailing the translation of live objects to code assets:
     `Vault Namespace` | `Vault API Path` | `Object Type` | `Target Terraform Resource Name` | `State Layer`
 
-### 8.3 `tmp/brownfield-discovery-guide.md`
+### 8.3 `docs/brownfield-discovery-guide.md`
 - **Schema**:
   - **Prerequisites**: Permissions required (token capabilities) to scan the cluster.
   - **Walkthrough**: Manual API commands (`curl` syntax and payload samples) to verify automated outputs.
   - **Troubleshooting**: Handling access denied errors (403), leaf namespace detection, and token expiration during scans.
 
-### 8.4 `tmp/hvd-alignment-matrix.md`
+### 8.4 `docs/hvd-alignment-matrix.md`
 - **Schema**:
   - **Policy Analysis**: Scoring of current ACL policy files against least-privilege principles (identifying wildcards like `secret/*`).
   - **Namespace Separation Checklist**: Verification that tenants are isolated and lack cross-namespace visibility.

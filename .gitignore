@@ -4,7 +4,10 @@
 
 # Secrets and licence files — NEVER commit
 *.hclic
-tmp/vault.hclic
+
+# tmp/ - working files, the licence (tmp/vault.hclic) and scratch state; never commit.
+# The research documents that used to live here are in docs/.
+tmp/
 
 # Terraform state and lock files
 *.tfstate

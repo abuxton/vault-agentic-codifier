@@ -38,7 +38,7 @@ terraform-vault-vault-codifier/
 │   └── validation-{static-gate,zero-diff,readonly-secrets,variants,codify-test}/  ← TASK-023..027
 ├── STATUS_REPORT.md                   ← point-in-time status, evidence and risks
 ├── test/                              ← synthetic brownfield harness (docker-compose + 3 Terraform layers)
-├── tmp/                               ← research notes (never commit vault.hclic)
+├── tmp/                               ← git-ignored scratch (never commit vault.hclic)
 └── discovered_terraform/              ← skill output: raw/ (git-ignored), terraform/{admin,namespaces,seed}/ (generated), run_report.json
 ```
 
@@ -137,7 +137,7 @@ Audit-log verification is scoped to the discovery window in `run_report.json` an
 **TASK-030, result:**
 
 - [`docs/traceability.md`](docs/traceability.md) maps all 59 criteria (52 CAP and 7 CAC) to the implementing task and the verifying check. 40 CAP criteria are checked by `make spec-check` (40 of 40 pass; `--selftest` catches 12 of 12 injected faults). The other 12 map to `make variants` or `make zero-diff`. No criterion is unmet. Four partial coverages, the harness drift and the risk list with owners are in sections 4 to 6.
-- The four `tmp/*.md` research notes carry a dated reconciliation note, and the resource map corrects its rows in place (approle x5, 6 roles, 10 policies, 4 mounts, KV v2 config emitted, secret data never emitted, 7 entities, 1 alias, aliased providers instead of resource-level `namespace`).
+- The four research notes (now in `docs/`) carry a dated reconciliation note, and the resource map corrects its rows in place (approle x5, 6 roles, 10 policies, 4 mounts, KV v2 config emitted, secret data never emitted, 7 entities, 1 alias, aliased providers instead of resource-level `namespace`).
 - OpenSpec verification (done by hand): see section 7 of the traceability doc (the `openspec` CLI is not installed, so it was done by hand).
 - Final `make codify-test`: see the result block at the end of this section.
 

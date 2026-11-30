@@ -38,7 +38,7 @@ The harness has four namespaces (`admin`, `admin/platform`, `admin/app-billing`,
 
 The exporter is a read-only AppRole with the `exporter` policy ([`test/terraform/admin/policies/exporter.hcl`](../test/terraform/admin/policies/exporter.hcl)). It can read and list structure. It is explicitly denied KV data and metadata and AppRole `role-id` and `secret-id` paths, and has no grant on `sys/license` or `sys/raw`. Tokens last one hour (`token_ttl` 3600, maximum four hours). The secret-id is single use.
 
-On the harness, `make -C test all` has already created it. On a real cluster, apply the policy and role from [`test/terraform/admin/`](../test/terraform/admin/) with an administrator, following [`vault-exporter-setup`](../skills/vault-exporter-setup/SKILL.md). Also review the policy against section 1.2 of [`tmp/brownfield-discovery-guide.md`](../tmp/brownfield-discovery-guide.md). The audit log must have at least one enabled device; discovery refuses to run without one.
+On the harness, `make -C test all` has already created it. On a real cluster, apply the policy and role from [`test/terraform/admin/`](../test/terraform/admin/) with an administrator, following [`vault-exporter-setup`](../skills/vault-exporter-setup/SKILL.md). Also review the policy against section 1.2 of [`docs/brownfield-discovery-guide.md`](brownfield-discovery-guide.md). The audit log must have at least one enabled device; discovery refuses to run without one.
 
 Log in. The bootstrap token is used only to mint a one-time secret-id, in a subshell:
 
@@ -163,7 +163,7 @@ Each run states what it did not codify.
 | No `admin` namespace | Admin-config is skipped with a note; nothing else changes. |
 | Plan wants to replace a namespace or policy | A Vault-side rename is destructive. Do not apply; compare the label with the discovered name. |
 
-Background and further pitfalls: [`tmp/brownfield-discovery-guide.md`](../tmp/brownfield-discovery-guide.md) section 6. The required token policy is in section 1.2 of that guide.
+Background and further pitfalls: [`docs/brownfield-discovery-guide.md`](brownfield-discovery-guide.md) section 6. The required token policy is in section 1.2 of that guide.
 
 ## 11. Edge cases
 

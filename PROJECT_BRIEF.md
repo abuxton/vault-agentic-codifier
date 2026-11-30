@@ -42,7 +42,7 @@ Three follow-on changes add further capabilities (CAP-008 to CAP-016); see secti
 A set of role-specific sub-agents moves the cluster state through four sequential phases ([`design.md`](openspec/changes/vault-brownfield-research/design.md)):
 
 1. **Discovery** — The Vault Expert recursively walks namespaces via the REST API (`X-Vault-Namespace`) and stores raw JSON payloads.
-2. **Research** — The Architect and Technical Writer correlate the payloads and write the research artifacts in `tmp/`.
+2. **Research** — The Architect and Technical Writer correlate the payloads and write the research artifacts in `docs/`.
 3. **Codification** — The Architect generates Terraform HCL from those artifacts.
 4. **Validation** — The SRE runs `terraform fmt`, `validate` and `plan` against the test harness. Any drift sends the work back to discovery.
 
@@ -83,14 +83,14 @@ Other useful targets: `make help`, `make fmt`, `make validate`, `make reset` (te
 
 ## 6. Research Artifacts
 
-Research output lives in [`tmp/`](tmp/):
+Research output lives in [`docs/`](docs/):
 
 | File | Covers |
 |---|---|
-| [`tmp/domain-model.md`](tmp/domain-model.md) | Core Vault entities, relationships (ER diagram), namespace hierarchy, Vault ↔ Terraform glossary, HVD layering, and modelling rules for the codifier |
-| [`tmp/terraform-resource-map.md`](tmp/terraform-resource-map.md) | Master mapping from Vault objects to `hashicorp/vault` resources, read-side data sources, the harness inventory, and provider-behaviour notes |
-| [`tmp/brownfield-discovery-guide.md`](tmp/brownfield-discovery-guide.md) | Discovery prerequisites and a read-only token policy, discovery order, per-capability commands, what to capture versus skip, namespace traversal, pitfalls, import strategy, and a validation checklist |
-| [`tmp/hvd-alignment-matrix.md`](tmp/hvd-alignment-matrix.md) | How the harness aligns with HVD principles, gap analysis, and a summary scorecard |
+| [`docs/domain-model.md`](docs/domain-model.md) | Core Vault entities, relationships (ER diagram), namespace hierarchy, Vault ↔ Terraform glossary, HVD layering, and modelling rules for the codifier |
+| [`docs/terraform-resource-map.md`](docs/terraform-resource-map.md) | Master mapping from Vault objects to `hashicorp/vault` resources, read-side data sources, the harness inventory, and provider-behaviour notes |
+| [`docs/brownfield-discovery-guide.md`](docs/brownfield-discovery-guide.md) | Discovery prerequisites and a read-only token policy, discovery order, per-capability commands, what to capture versus skip, namespace traversal, pitfalls, import strategy, and a validation checklist |
+| [`docs/hvd-alignment-matrix.md`](docs/hvd-alignment-matrix.md) | How the harness aligns with HVD principles, gap analysis, and a summary scorecard |
 
 ## 7. OpenSpec Pipeline
 
