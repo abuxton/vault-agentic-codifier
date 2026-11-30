@@ -20,9 +20,9 @@ From [`design.md`](openspec/changes/vault-brownfield-research/design.md) §3.
 | Role | Does | Deliverables |
 |---|---|---|
 | Vault Expert | Reads Vault endpoints, walks namespaces, extracts raw payloads | `discovery-*` skills, raw payloads in `discovered_terraform/raw/` |
-| Solution Architect | Maps Vault objects to `hashicorp/vault` resources, defines layers and state boundaries | `codification-*` skills, [`tmp/terraform-resource-map.md`](tmp/terraform-resource-map.md), `admin/` `namespaces/` `seed/` layers |
+| Solution Architect | Maps Vault objects to `hashicorp/vault` resources, defines layers and state boundaries | `codification-*` skills, [`docs/terraform-resource-map.md`](docs/terraform-resource-map.md), `admin/` `namespaces/` `seed/` layers |
 | SRE | Runs the harness, linting, validate and plan, proves zero drift | `validation-*` skills, reports in `discovered_terraform/validation/` |
-| Technical Writer | Documents findings, structure and HVD alignment | [`tmp/domain-model.md`](tmp/domain-model.md), [`tmp/brownfield-discovery-guide.md`](tmp/brownfield-discovery-guide.md), [`tmp/hvd-alignment-matrix.md`](tmp/hvd-alignment-matrix.md), `docs/` |
+| Technical Writer | Documents findings, structure and HVD alignment | [`docs/domain-model.md`](docs/domain-model.md), [`docs/brownfield-discovery-guide.md`](docs/brownfield-discovery-guide.md), [`docs/hvd-alignment-matrix.md`](docs/hvd-alignment-matrix.md), `docs/` |
 
 ## Commands
 
@@ -89,8 +89,8 @@ One resource type has exactly one owning skill. The rule lives in [`vault-codifi
 | [`test/`](test/) | The synthetic brownfield harness (docker compose and three Terraform layers) |
 | [`discovered_terraform/`](discovered_terraform/) | `raw/`, `run_report.json` and `.state.json` (all git-ignored run state), `terraform/` (generated), `validation/` (reports) |
 | [`openspec/changes/vault-brownfield-research/`](openspec/changes/vault-brownfield-research/) | `proposal.md`, `specs.md`, `design.md`, `tasks.md`, `task-006-decision.md` |
-| [`tmp/`](tmp/) | Research notes. `tmp/vault.hclic` is the licence and is never committed |
-| [`docs/`](docs/) | [Usage guide](docs/usage-guide.md), [traceability](docs/traceability.md), [waza review](docs/waza-review.md) |
+| [`tmp/`](tmp/) | Git-ignored scratch space. `tmp/vault.hclic` is the licence and is never committed |
+| [`docs/`](docs/README.md) | [Usage guide](docs/usage-guide.md), [domain model](docs/domain-model.md), [resource map](docs/terraform-resource-map.md), [discovery guide](docs/brownfield-discovery-guide.md), [HVD matrix](docs/hvd-alignment-matrix.md), [traceability](docs/traceability.md), [waza review](docs/waza-review.md) |
 | [`HANDOFF.md`](HANDOFF.md), [`STATUS_REPORT.md`](STATUS_REPORT.md) | Current state, evidence, risks |
 
 ## Documentation source

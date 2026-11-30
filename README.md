@@ -64,9 +64,8 @@ Run `make help` for the list. The main ones: `assemble`, `ownership`, `static-ga
 | [`skills/`](skills/) | The deliverable: skills with `SKILL.md`, `scripts/` and `references/` |
 | [`test/`](test/) | Synthetic brownfield harness: docker compose and three Terraform layers |
 | [`discovered_terraform/`](discovered_terraform/) | `raw/` (git-ignored), `terraform/` (generated), `validation/` (reports) |
-| [`docs/`](docs/) | [Usage guide](docs/usage-guide.md), [waza review](docs/waza-review.md) |
+| [`docs/`](docs/README.md) | Usage guide, domain model, resource map, discovery guide, HVD matrix, traceability, waza review |
 | [`openspec/changes/vault-brownfield-research/`](openspec/changes/vault-brownfield-research/) | Specs, design, tasks |
-| [`tmp/`](tmp/) | Research notes: domain model, resource map, discovery guide, HVD matrix |
 
 ## Security
 

@@ -11,7 +11,7 @@ This artifact breaks the `vault-brownfield-research` change into implementation 
 | Terraform | `>= 1.9` (import blocks) |
 | Vault CLI | `>= 1.17` |
 | Test harness | `test/` — Vault dev-ha at `http://127.0.0.1:8200`, root token `root`; `make -C test all` then `make -C test smoke-test` passes |
-| Research artifacts (done) | `tmp/domain-model.md`, `tmp/terraform-resource-map.md`, `tmp/brownfield-discovery-guide.md`, `tmp/hvd-alignment-matrix.md` |
+| Research artifacts (done) | `docs/domain-model.md`, `docs/terraform-resource-map.md`, `docs/brownfield-discovery-guide.md`, `docs/hvd-alignment-matrix.md` |
 | OpenSpec artifacts (done) | `proposal.md`, `specs.md`, `design.md` |
 
 ## Conventions
@@ -113,7 +113,7 @@ Project scaffolding, provider configuration and the shared libraries every capab
 **Effort**: M
 **Depends on**: none
 **Status**: Done — header and secret guard in `skills/vault-codifier-conventions/SKILL.md` sections 3, 4; verified by grep checks, not unit tests
-**Description**: Implement (a) the header-comment writer that stamps every generated file with the owning capability and the documentation path in `git@github.com:hashicorp/web-unified-docs.git` justifying the mapping (CAC7), and (b) a pre-write guard that refuses to emit values that must never reach disk: root/client tokens, AppRole `secret_id`, KV data, `bindpass`, `client_secret`, `oidc_client_secret`, database passwords, licence text, and any field Vault marks sensitive. Sensitive provider arguments are converted into `variable` references (no default) by the guard (CAC3). The doc-path map for each capability is seeded from `tmp/terraform-resource-map.md` and the two validated-design paths named in `specs.md`.
+**Description**: Implement (a) the header-comment writer that stamps every generated file with the owning capability and the documentation path in `git@github.com:hashicorp/web-unified-docs.git` justifying the mapping (CAC7), and (b) a pre-write guard that refuses to emit values that must never reach disk: root/client tokens, AppRole `secret_id`, KV data, `bindpass`, `client_secret`, `oidc_client_secret`, database passwords, licence text, and any field Vault marks sensitive. Sensitive provider arguments are converted into `variable` references (no default) by the guard (CAC3). The doc-path map for each capability is seeded from `docs/terraform-resource-map.md` and the two validated-design paths named in `specs.md`.
 **Acceptance Criteria**:
 - AC: A generated sample file begins with a header naming the capability and a repository-relative documentation path (never a local filesystem path) (CAC7).
 - AC: Feeding the guard a payload containing a token, `secret_id`, `bindpass` and a string starting `SYNTHETIC-` causes the value to be dropped or replaced by a sensitive `variable`, and a warning is added to the run report (CAC3; CAP-004 AC3; CAP-003 AC5).
@@ -126,7 +126,7 @@ Project scaffolding, provider configuration and the shared libraries every capab
 **Effort**: M
 **Depends on**: none
 **Status**: Superseded — discovery uses the `vault` CLI, `curl` and `jq` with the exporter token (conventions section 1). The Python client was removed; read-only is enforced by the exporter policy and TASK-025
-**Description**: Build the single Vault HTTP client all discovery modules use. It permits only `GET` and `LIST` (and `sys/internal/ui/*` reads), sets `X-Vault-Namespace` per call, reads `VAULT_ADDR`/`VAULT_TOKEN`, and raises on any attempt to issue another method (CAC4). Provide uniform handling of 403/404/empty responses (leaf namespaces, missing endpoints, no permission) and a run report that records endpoint, namespace and HTTP status for every non-200 outcome, per CAP-001 AC7. Include retry/backoff and token-expiry detection during long scans (from `tmp/brownfield-discovery-guide.md` troubleshooting).
+**Description**: Build the single Vault HTTP client all discovery modules use. It permits only `GET` and `LIST` (and `sys/internal/ui/*` reads), sets `X-Vault-Namespace` per call, reads `VAULT_ADDR`/`VAULT_TOKEN`, and raises on any attempt to issue another method (CAC4). Provide uniform handling of 403/404/empty responses (leaf namespaces, missing endpoints, no permission) and a run report that records endpoint, namespace and HTTP status for every non-200 outcome, per CAP-001 AC7. Include retry/backoff and token-expiry detection during long scans (from `docs/brownfield-discovery-guide.md` troubleshooting).
 **Acceptance Criteria**:
 - AC: Calling the client with `POST`, `PUT`, `DELETE` or `PATCH` fails before any network request is made (CAC4).
 - AC: Against the harness, `LIST sys/namespaces` returns `admin`, and `LIST sys/namespaces` under `X-Vault-Namespace: admin` returns the three tenant namespaces.
@@ -140,7 +140,7 @@ Project scaffolding, provider configuration and the shared libraries every capab
 **Effort**: M
 **Depends on**: TASK-002, TASK-005
 **Status**: Done — [`task-006-decision.md`](task-006-decision.md)
-**Description**: Close the three open items listed at the end of `specs.md`: (1) confirm the namespace-qualified `terraform import` ID format for each resource type in provider `4.8.0` (mounts, auth backends, AppRole roles, policies, identity objects, audit, quotas, namespaces), verified experimentally against the harness; (2) decide the default namespace-targeting style (aliased provider or resource-level `namespace`); (3) decide which Enterprise features (EGP/RGP, MFA, Sentinel, replication) get dedicated provider resources versus `vault_generic_endpoint`. Record the results in a decision note and update `tmp/terraform-resource-map.md` where it differs.
+**Description**: Close the three open items listed at the end of `specs.md`: (1) confirm the namespace-qualified `terraform import` ID format for each resource type in provider `4.8.0` (mounts, auth backends, AppRole roles, policies, identity objects, audit, quotas, namespaces), verified experimentally against the harness; (2) decide the default namespace-targeting style (aliased provider or resource-level `namespace`); (3) decide which Enterprise features (EGP/RGP, MFA, Sentinel, replication) get dedicated provider resources versus `vault_generic_endpoint`. Record the results in a decision note and update `docs/terraform-resource-map.md` where it differs.
 **Acceptance Criteria**:
 - AC: A table lists every resource type produced by CAP-001 to CAP-007 with its verified import ID syntax, each confirmed with a successful `terraform import` or `import {}` plan against the harness.
 - AC: The default namespace-targeting style is recorded with its rationale and wired into TASK-002's run option default.
@@ -530,12 +530,12 @@ Verification against the synthetic harness in `test/` and scratch variant fixtur
 **Effort**: M
 **Depends on**: TASK-022, TASK-027
 **Status**: **Done** ([`README.md`](../../../README.md), [`docs/usage-guide.md`](../../../docs/usage-guide.md); the flow was run on the harness on 2026-11-25: exporter login, discovery, `make assemble`, `make zero-diff`, `make verify`, and a seed-layer plan of 18 import, 0 add, 0 change, 0 destroy)
-**Description**: Write the top-level `README.md` and a usage guide that takes an engineer from a live cluster to reviewed HCL: prerequisites and token permissions (from `tmp/brownfield-discovery-guide.md`), running discovery and codification, reading the run report, the layer layout, applying imports against a real cluster, handling the "not managed by Terraform" items, and troubleshooting (403, leaf namespaces, token expiry). Keep the secret-handling guidance (sensitive variables, replacing synthetic values).
+**Description**: Write the top-level `README.md` and a usage guide that takes an engineer from a live cluster to reviewed HCL: prerequisites and token permissions (from `docs/brownfield-discovery-guide.md`), running discovery and codification, reading the run report, the layer layout, applying imports against a real cluster, handling the "not managed by Terraform" items, and troubleshooting (403, leaf namespaces, token expiry). Keep the secret-handling guidance (sensitive variables, replacing synthetic values).
 **Acceptance Criteria**:
 - AC: A reader following the guide on a clean machine can reproduce a harness run and zero-diff plan.
 - AC: Every command in the guide has been executed once and works as written.
 - AC: Documentation citations use repository-relative paths in `git@github.com:hashicorp/web-unified-docs.git`, not local paths (specs "Documentation source").
-- AC: The guide states the required token policy (read/list only) and links to `tmp/brownfield-discovery-guide.md`.
+- AC: The guide states the required token policy (read/list only) and links to `docs/brownfield-discovery-guide.md`.
 
 ### TASK-030: Traceability matrix and handoff review
 **Capability**: N/A

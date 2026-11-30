@@ -178,7 +178,7 @@ Phases: A foundation, B Enterprise policy and identity, C breadth, D verificatio
 **Effort**: M
 **Depends on**: TASK-S07, TASK-S09
 **Status**: Blocked
-**Description**: Update `README.md`, `AGENTS.md`, `docs/usage-guide.md`, `HANDOFF.md`, `STATUS_REPORT.md`, `tmp/terraform-resource-map.md` and the stage-2 traceability. Remove the "not exercised" lines for EGP, RGP and MFA from the README limits. Run a whole-history secret scan, commit and push.
+**Description**: Update `README.md`, `AGENTS.md`, `docs/usage-guide.md`, `HANDOFF.md`, `STATUS_REPORT.md`, `docs/terraform-resource-map.md` and the stage-2 traceability. Remove the "not exercised" lines for EGP, RGP and MFA from the README limits. Run a whole-history secret scan, commit and push.
 **Acceptance Criteria**:
 - AC: Every CAP-008 to CAP-012 criterion maps to a task and a check, or is an explicit gap.
 - AC: The README "Limits" section matches what was built.
