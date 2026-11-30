@@ -113,3 +113,31 @@ The exporter policy had `auth/+/role`, `auth/+/role/*` and `auth/+/config` only.
 - **Ownership split**: OIDC, JWT and LDAP in `admin` stay with `codification-admin-config`; the same types in other namespaces belong to `codification-auth-mounts`. `check.sh` resolves this from the `# Namespace:` header.
 - **Variant run**: CAP-010 AC1 to AC7 pass on a throwaway cluster (`run-variants.sh`). `spec-check.sh` criteria for CAP-010 are deferred to TASK-S07.
 - **Test fix**: the copied harness carries a global rate limit; the restricted-403 scenario now waits for the block and deletes the quota on the throwaway cluster.
+
+
+## 8. CAP-011 engine configuration (TASK-S06)
+
+Verified on a scratch Vault 2.2.2+ent with provider 4.8.0: a hand-written configuration with 10 `import {}` blocks planned "10 to import, 0 to change", applied, and re-planned with exit 0.
+
+| Resource | Import id | Notes |
+|---|---|---|
+| `vault_pki_secret_backend_role` | `<m>/roles/<n>` | |
+| `vault_pki_secret_backend_config_urls` | `<m>/config/urls` | |
+| `vault_pki_secret_backend_config_issuers` | `<m>/config/issuers` | Vault returns a generated `default` UUID, so `ignore_changes = [default]` (a literal UUID outside imports fails the ownership check) |
+| `vault_database_secret_backend_connection` | `<m>/config/<n>` | postgresql and mysql only |
+| `vault_database_secret_backend_role` | `<m>/roles/<n>` | |
+| `vault_aws_secret_backend` | `<m>` | owns the mount, so it replaces `vault_mount` for a default-settings mount |
+| `vault_aws_secret_backend_role` | `<m>/roles/<n>` | |
+| `vault_transit_secret_backend_key` | `<m>/keys/<n>` | `keys` version map dropped |
+| `vault_ssh_secret_backend_role` | `<m>/roles/<n>` | `config/ca` never read |
+
+**Outcome**
+
+- **Exporter grants** (read and list only, four depths): `+/config` list, `+/config/*` read, `keys` list and `keys/*` read. `+/config/*` also matches `sys/config/*` (`sys/config/state/sanitized` became readable), so the policy denies `<prefix>sys/config/*` at four depths. The more specific `sys/config/ui/headers` grant still wins. Verified: engine config reads work; `sys/config/state/sanitized` is denied. Still denied: PKI `config/ca` and `ca/pem`, transit `export/*`, SSH `public_key`, database `creds/*`.
+- **Database pool settings**: Vault omits `max_open_connections`, `max_idle_connections` and `max_connection_lifetime` when unset, and the imported state holds 0 while the provider default is 2. The generator emits all three as numbers. `password_authentication` is not read on import, so it is in `ignore_changes` with the password.
+- **Provider panic**: provider 4.8.0 panics ("interface {} is string, not json.Number", `resource_database_secret_backend_connection.go:1087`) when Vault holds the pool settings as strings. That happens when they are written as `key=value` on the CLI. They read back as numbers when written as JSON, so the fixture writes JSON. A real cluster whose connections were created through the CLI may hit the panic; a plan then fails with "Plugin did not respond". Fix it by rewriting the connection through the API with numeric values (needs the owner's decision; the codifier never writes).
+- **URL userinfo**: a `connection_url` with `user:pw@` outside a `{{` template is a credential. Vault returns the password as `xxxxx`. It becomes a sensitive variable `<label>_connection_url`, ignored in the plan.
+- **AWS**: `config/root` returns `access_key` in clear; discovery stores `access_key_set`. Access and secret key are sensitive variables.
+- **Types outside the slice**: totp is a `vault_mount`, listed in `coverage.md` as "review manually". Static database and AWS roles are not read and are listed the same way.
+- **Left for TASK-S07**: `spec-check.sh` criteria and self-test mutations for CAP-010 and CAP-011.
+

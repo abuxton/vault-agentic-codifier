@@ -30,7 +30,7 @@ Tracking issue: [#16](https://github.com/abuxton/vault-agentic-codifier/issues/1
 | [TASK-S03](https://github.com/abuxton/vault-agentic-codifier/issues/3) | Sentinel discovery and generator | B | CAP-008 | implementation | L | **Done** |
 | [TASK-S04](https://github.com/abuxton/vault-agentic-codifier/issues/4) | MFA discovery and generator | B | CAP-009 | implementation | L | **Done** |
 | [TASK-S05](https://github.com/abuxton/vault-agentic-codifier/issues/5) | Auth method configuration: variant fixture, discovery, generator | C | CAP-010 | implementation | XL | **Done** |
-| [TASK-S06](https://github.com/abuxton/vault-agentic-codifier/issues/6) | Engine configuration: variant fixture, discovery, generator | C | CAP-011 | implementation | XL | Ready to start |
+| [TASK-S06](https://github.com/abuxton/vault-agentic-codifier/issues/6) | Engine configuration: variant fixture, discovery, generator | C | CAP-011 | implementation | XL | **Done** |
 | [TASK-S07](https://github.com/abuxton/vault-agentic-codifier/issues/7) | Verification extensions (spec-check, verify, variants) | D | CAC8 to CAC10 | test | L | Blocked |
 | [TASK-S08](https://github.com/abuxton/vault-agentic-codifier/issues/8) | Eval suite scaffolding and deterministic graders | E | CAP-012 | test | L | Blocked |
 | [TASK-S09](https://github.com/abuxton/vault-agentic-codifier/issues/9) | Eval run with a real executor and baseline | E | CAP-012 | test | M | Blocked |
@@ -119,12 +119,12 @@ Phases: A foundation, B Enterprise policy and identity, C breadth, D verificatio
 **Effort**: XL
 **Skill**: `skills/discovery-secrets-engines`, `skills/codification-secrets-engines`
 **Depends on**: TASK-S01
-**Status**: Ready to start
+**Status**: **Done.** Import ids verified (`task-s01-decision.md` section 8); fixture, discovery, generator, exporter grants and variant assertions (CAP-011 AC1 to AC8) are in. The `spec-check` criteria for CAP-010 and CAP-011 are left to TASK-S07. Outcome: `task-s01-decision.md` section 8.
 **Description**: First verify the CAP-011 resources and import ids as TASK-S01 did, and append them to `task-s01-decision.md`. Then build the scratch variant fixture for PKI, database, AWS, transit and SSH, extend discovery to read engine config without key material, and extend the generator to emit per-engine resources. One engine at a time, each with its own zero-diff check.
 **Acceptance Criteria**:
-- AC: CAP-011 AC1 to AC8 hold in the variant run.
-- AC: No private key, issued certificate, transit key bytes or credential appears anywhere (CAC10).
-- AC: `coverage.md` lists the types still outside the list as "review manually".
+- [x] AC: CAP-011 AC1 to AC8 hold in the variant run.
+- [x] AC: No private key, issued certificate, transit key bytes or credential appears anywhere (CAC10).
+- [x] AC: `coverage.md` lists the types still outside the list as "review manually".
 
 ## Phase D: Verification
 

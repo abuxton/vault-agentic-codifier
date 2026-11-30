@@ -26,6 +26,8 @@ Implementing task per capability: each capability has a discovery task and a gen
 | CAP-007 teams | TASK-012 | TASK-020 |
 | CAP-008 sentinel-policies (stage 2) | TASK-S03 (`policies.sh`, `sentinel.json`) | TASK-S03 (`codification-policies`) |
 | CAP-009 mfa (stage 2) | TASK-S04 (`identity-teams.sh`, `mfa.json`) | TASK-S04 (`codification-teams`) |
+| CAP-010 auth-config (stage 2) | TASK-S05 (`auth-mounts.sh`) | TASK-S05 (`codification-auth-mounts`); variant run AC1 to AC7 |
+| CAP-011 engine-config (stage 2) | TASK-S06 (`secrets-engines.sh`) | TASK-S06 (`codification-secrets-engines`); variant run AC1 to AC8 |
 
 ## 1. Common criteria
 

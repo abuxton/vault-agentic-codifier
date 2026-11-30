@@ -7,10 +7,10 @@ description: >
   matching discovery-* skill), or applying the generated Terraform.
 metadata:
   task: "TASK-019"
-  capability: "CAP-004"
+  capability: "CAP-004, CAP-011"
   role: "solution-architect"
   depends_on: "discovery-secrets-engines (TASK-011), vault-codifier-conventions (TASK-002, TASK-003, TASK-004), task-006-decision (TASK-006, done)"
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Codification: Secrets Engines
@@ -33,9 +33,9 @@ Output: `discovered_terraform/terraform/seed/` (`secrets_<namespace>.tf`),
   `vault_generic_secret`. Only configuration resources are allowed.
 - **Ownership**: `vault_mount` and engine config resources belong to this skill.
   No policies, auth backends, namespaces or identity objects.
-- **Secret guard**: database `password`, AWS `secret_key`, Azure/GCP
-  credentials, PKI private keys -> `variable "<label>_<field>" { sensitive =
-  true }`, no default. No string `SYNTHETIC-` may appear in output.
+- **Secret guard**: database password and URL userinfo, AWS `access_key` and `secret_key`, Azure/GCP
+  credentials -> `variable "<label>_<field>" { sensitive = true }`, no default, and the field goes in
+  `ignore_changes`. Never read a CA, key or issued certificate. Exit 2 on a credential field in a payload.
 - **Skipped built-ins**: `sys/`, `identity/`, `cubbyhole/`.
 - A preloaded root `secret/` mount (Vault dev mode) is emitted once with a note
   in `coverage.md`; if absent, no root mount is emitted.
@@ -66,23 +66,14 @@ For each namespace and each non-built-in mount:
    `seal_wrap` / `local` only when `true`, `plugin_version` only when pinned in
    Vault. Emit `type = "kv"` with `options = { version = "2" }` for KV v2.
 2. **Engine-specific resources** by type:
-   - KV v2 -> `vault_kv_secret_backend_v2` (`max_versions`, `cas_required`,
-     `delete_version_after`).
-   - PKI -> `vault_pki_secret_backend_config_urls`,
-     `vault_pki_secret_backend_role`.
-   - Database -> `vault_database_secret_backend_connection` (password ->
-     sensitive variable), `vault_database_secret_backend_role`.
-   - AWS -> `vault_aws_secret_backend`, `vault_aws_secret_backend_role`;
-     `secret_key` -> sensitive variable.
-   - Transit -> `vault_transit_secret_backend_key` (metadata only, no key
-     material).
-   - SSH -> `vault_ssh_secret_backend_role`.
-   - Other types -> `vault_mount` only, listed in `coverage.md` as "mount only".
+   - KV v2, PKI, database, AWS, transit and SSH get configuration resources (table in
+     [engine-config](references/engine-config.md)). Credentials become sensitive variables.
+   - Other types (for example totp) -> `vault_mount` only, listed in `coverage.md` as "review manually".
 3. **Implicit dependency**: every engine resource sets
    `mount = vault_mount.<label>.path` so Terraform orders mount first.
-4. **Imports**: `id = "<mount path>"` for mounts (namespace prefix per the
-   TASK-006 table); engine resources use the provider's documented ID form,
-   e.g. KV v2 config `id = "<mount path>/config"`.
+4. **Imports**: `id = "<mount path>"` for mounts; engine resources use the verified ids in
+   [engine-config](references/engine-config.md). The database connection ignores pool and
+   `password_authentication` drift; the PKI issuers resource ignores the server-generated `default`.
 5. **Coverage**: `coverage.md` lists each mount, resource type used or fallback.
 6. Provenance header (`Capability: secrets-engines`), fmt, validate.
 
@@ -98,6 +89,7 @@ For each namespace and each non-built-in mount:
 
 Load these when you need the detail; each is moved verbatim from this file.
 
+- [Engine configuration: resources, import ids, pitfalls (CAP-011)](references/engine-config.md)
 - [Example HCL: KV v2 in `admin/platform`](references/example-hcl-kv-v2-in-admin-platform.md)
 - [Coding standards applied](references/coding-standards-applied.md)
 - [Acceptance criteria (harness)](references/acceptance-criteria-harness.md)

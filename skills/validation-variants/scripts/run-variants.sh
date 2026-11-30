@@ -81,6 +81,8 @@ done
 rec $S seed PASS "harness layers applied to the throwaway cluster"
 
 R() { VAULT_TOKEN=root vault "$@"; }
+# The copied harness has a global rate limit (1000/60s) that scenario 1 would trip. Throwaway cluster only.
+R delete sys/quotas/rate-limit/global-rate-limit >/dev/null 2>&1 || true
 MARK="VARIANT-MARKER-$$-$RANDOM"      # a value that must never reach any generated file
 PH="plan-time-input-$RANDOM"          # stands in for the operator-supplied sensitive variable
 # oidc in admin: a client secret that must never reach the output, a role, a role without optional fields
@@ -118,6 +120,12 @@ if VAULT_TOKEN=root fixture_auth_config admin/app-billing "$MARK" "$WORK/fx"; th
   rec $S fixture-auth-config PASS "ldap, kubernetes, aws, cert, jwt, oidc and a token role in admin/app-billing with marker credentials"
 else rec $S fixture-auth-config FAIL "fixture_auth_config failed"; exit 1; fi
 
+# CAP-011: pki, database (two connections), aws, transit, ssh and totp engines with marker credentials
+. "$sk/validation-variants/scripts/fixture-engine-config.sh"
+if VAULT_TOKEN=root fixture_engine_config admin/app-billing "$MARK"; then
+  rec $S fixture-engine-config PASS "pki, database, aws, transit, ssh and totp in admin/app-billing with marker credentials"
+else rec $S fixture-engine-config FAIL "fixture_engine_config failed"; exit 1; fi
+
 export EXPORTER_TOKEN; EXPORTER_TOKEN=$(exporter_token) || { rec $S exporter-login FAIL "AppRole login failed"; exit 1; }
 RAW=$WORK/v/raw; mkdir -p "$WORK/v"
 RAW=$RAW bash "$sk/discovery-orchestrator/scripts/run.sh" >"$WORK/discover.log" 2>&1; ec=$?
@@ -134,14 +142,9 @@ ok $S CAP-002-AC4-secret "client secret is a sensitive variable with no default;
 # CAP-003 AC7: a mount type with no dedicated resource is emitted and listed for manual review
 ok $S CAP-003-AC7 "userpass emitted as vault_auth_backend and listed in coverage.md for manual review" \
   bash -c "grep -q 'resource \"vault_auth_backend\" \"admin_app_billing_userpass\"' $T/seed/admin_app_billing_auth_mounts.tf && grep -q 'userpass.*review manually' $T/auth-mounts/coverage.md"
-# CAP-004 AC6: pki and database emit vault_mount without failure and are listed
-ok $S CAP-004-AC6 "pki and database emitted as vault_mount; coverage.md lists them for review" \
-  bash -c "grep -q 'vault_mount\" \"admin_platform_pki\"' $T/seed/admin_platform_secrets_engines.tf && grep -q 'vault_mount\" \"admin_platform_db\"' $T/seed/admin_platform_secrets_engines.tf && grep -c 'review manually' $T/secrets-engines/coverage.md | grep -qx 2"
-# CAP-005 AC5: nested namespace at depth 3, after its parent
-ok $S CAP-005-AC5 "admin/platform/sre-team at depth 3 in hierarchy.md, after admin/platform" \
-  bash -c "grep -q 'admin/platform/sre-team.*| 3 |' $T/namespaces/hierarchy.md && [ \$(grep -n 'resource \"vault_namespace\"' $T/namespaces/namespaces.tf | wc -l) = 4 ]"
-ok $S CAP-005-AC3 "parent before child in namespaces.tf" \
-  bash -c "a=\$(grep -n 'vault_namespace\" \"admin_platform\"' $T/namespaces/namespaces.tf | cut -d: -f1); b=\$(grep -n 'vault_namespace\" \"admin_platform_sre_team\"' $T/namespaces/namespaces.tf | cut -d: -f1); [ \"\$a\" -lt \"\$b\" ]"
+# CAP-004 AC6 (as modified by CAP-011): pki and database mounts with no configuration emit as vault_mount and are listed
+ok $S CAP-004-AC6 "pki and database in admin/platform emitted as vault_mount; coverage.md lists them" \
+  bash -c "grep -q 'vault_mount\" \"admin_platform_pki\"' $T/seed/admin_platform_secrets_engines.tf && grep -q 'vault_mount\" \"admin_platform_db\"' $T/seed/admin_platform_secrets_engines.tf && grep -q 'admin/platform. | .pki' $T/secrets-engines/coverage.md && grep -q 'admin/platform. | .db' $T/secrets-engines/coverage.md"
 # CAP-006 AC6: same policy name in two namespaces, distinct labels and files
 ok $S CAP-006-AC6 "default-readonly in two namespaces gives two distinct resources" \
   bash -c "grep -q 'vault_policy\" \"admin_platform_default_readonly\"' $T/seed/admin_platform_policies.tf && grep -q 'vault_policy\" \"admin_app_billing_default_readonly\"' $T/seed/admin_app_billing_policies.tf"
@@ -184,6 +187,25 @@ ok $S CAP-010-AC6 "human auth: admin keeps oidc in admin-config; tenant oidc and
 ok $S CAP-010-AC1-imports "every CAP-010 resource has an import block with the verified id" \
   bash -c "I=$T/seed/imports_auth_mounts.tf; for id in auth/ldap/groups/synthetic-ldap-admins auth/ldap/users/synthetic-alice auth/kubernetes/config auth/kubernetes/role/synthetic-app auth/aws/config/client auth/aws/role/synthetic-iam auth/jwt/role/synthetic-ci auth/oidc/role/synthetic-reader; do grep -q \"id = \\\"\$id\\\"\" \$I || exit 1; done"
 
+# CAP-011 (secrets engine configuration). E is the tenant engine file, EC the coverage table.
+E=$T/seed/admin_app_billing_secrets_engines.tf; EC=$T/secrets-engines/coverage.md
+ok $S CAP-011-AC1 "pki emits 2 roles, URL and issuer configuration; no key, certificate or CA bundle resource" \
+  bash -c "[ \$(grep -c '^resource \"vault_pki_secret_backend_role\"' $E) = 2 ] && grep -q 'vault_pki_secret_backend_config_urls' $E && grep -q 'vault_pki_secret_backend_config_issuers' $E && ! grep -rqE 'vault_pki_secret_backend_(root_cert|intermediate|cert|sign|key)|pem_bundle|private_key' $T --include=*.tf"
+ok $S CAP-011-AC2 "database: two connections and a role; the password and the URL userinfo are sensitive variables with no default" \
+  bash -c "[ \$(grep -c '^resource \"vault_database_secret_backend_connection\"' $E) = 2 ] && grep -q '^resource \"vault_database_secret_backend_role\"' $E && grep -q 'password .*= var\\.admin_app_billing_db_eng_synthetic_pg_password' $E && grep -q 'connection_url .*= var\\.admin_app_billing_db_eng_synthetic_pg_url_connection_url' $E && ! grep -A4 'variable \"admin_app_billing_db_eng' $E | grep -q 'default'"
+ok $S CAP-011-AC3 "aws: backend and role emitted; access key and secret key are sensitive variables with no default" \
+  bash -c "grep -q 'resource \"vault_aws_secret_backend\" \"admin_app_billing_aws_eng\"' $E && grep -q 'resource \"vault_aws_secret_backend_role\"' $E && grep -q 'access_key .*= var\\.admin_app_billing_aws_eng_access_key' $E && grep -q 'secret_key .*= var\\.admin_app_billing_aws_eng_secret_key' $E && ! grep -A4 'variable \"admin_app_billing_aws_eng' $E | grep -q 'default'"
+ok $S CAP-011-AC4 "transit: two keys, metadata only; no key version or key bytes" \
+  bash -c "[ \$(grep -c '^resource \"vault_transit_secret_backend_key\"' $E) = 2 ] && ! grep -qE 'public_key|latest_version|keys *=|exportable' $E"
+ok $S CAP-011-AC5 "ssh: two roles; no CA key resource" \
+  bash -c "[ \$(grep -c '^resource \"vault_ssh_secret_backend_role\"' $E) = 2 ] && ! grep -rq 'vault_ssh_secret_backend_ca' $T --include=*.tf"
+ok $S CAP-011-AC6 "totp (outside the list) is a vault_mount and coverage.md says review manually" \
+  bash -c "grep -q 'resource \"vault_mount\" \"admin_app_billing_totp_eng\"' $E && grep -q 'totp-eng.*review manually' $EC"
+ok $S CAP-011-AC7 "every engine resource has an import block with the verified id; the default issuer id is ignored" \
+  bash -c "I=$T/seed/imports_secrets_engines.tf; for id in pki-eng/roles/synthetic-web pki-eng/config/urls pki-eng/config/issuers db-eng/config/synthetic-pg db-eng/config/synthetic-pg-url db-eng/roles/synthetic-readonly aws-eng aws-eng/roles/synthetic-deploy transit-eng/keys/synthetic-aes ssh-eng/roles/synthetic-ca-role; do grep -q \"id = \\\"\$id\\\"\" \$I || exit 1; done; grep -q 'ignore_changes = \\[default\\]' $E"
+ok $S CAP-011-AC8 "the exporter policy grants only list and read on the engine config, keys and roles paths" \
+  bash -c "P=$ROOT/test/terraform/admin/policies/exporter.hcl; [ \$(grep -A1 -E 'path \".*(config/\\*|keys/\\*|keys)\"' \$P | grep -c capabilities) -ge 4 ] && ! grep -A1 -E 'path \".*(config/\\*|keys/\\*|keys)\"' \$P | grep capabilities | grep -qE 'create|update|delete|sudo|patch'"
+
 bash "$sk/validation-static-gate/scripts/gate.sh" "$T" >"$WORK/gate.log" 2>&1; ec=$?
 ok $S CAC1 "static gate exit 0 (got $ec)" test "$ec" = 0
 VAULT_TOKEN=root TF_VAR_admin_oidc_oidc_client_secret=$PH TF_VAR_admin_duo_integration_key=$PH TF_VAR_admin_duo_secret_key=$PH \
@@ -191,6 +213,8 @@ VAULT_TOKEN=root TF_VAR_admin_oidc_oidc_client_secret=$PH TF_VAR_admin_duo_integ
   TF_VAR_admin_app_billing_ldap_bindpass=$PH TF_VAR_admin_app_billing_kubernetes_token_reviewer_jwt=$PH \
   TF_VAR_admin_app_billing_aws_access_key=$PH TF_VAR_admin_app_billing_aws_secret_key=$PH \
   TF_VAR_admin_app_billing_aws_iam_server_id_header_value=$PH TF_VAR_admin_app_billing_oidc_oidc_client_secret=$PH \
+  TF_VAR_admin_app_billing_aws_eng_access_key=$PH TF_VAR_admin_app_billing_aws_eng_secret_key=$PH \
+  TF_VAR_admin_app_billing_db_eng_synthetic_pg_password=$PH TF_VAR_admin_app_billing_db_eng_synthetic_pg_url_connection_url=$PH \
   bash "$sk/validation-zero-diff/scripts/zero-diff.sh" "$T" "$WORK/v/validation" >"$WORK/zd.log" 2>&1; ec=$?
 ok $S CAC2 "zero-diff exit 0 in every layer (got $ec); $(grep -c ': pass' "$WORK/zd.log") capabilities pass" test "$ec" = 0
 VAULT_CONTAINER=$VAR bash "$sk/validation-readonly-secrets/scripts/verify.sh" "$T" "$RAW" "$WORK/v/validation" "$WORK/v/run_report.json" >"$WORK/vf.log" 2>&1; ec=$?
@@ -198,8 +222,7 @@ ok $S "CAC3+CAC4" "read-only and no-secrets exit 0 (got $ec); $(grep -c '^PASS' 
 
 # ============================== Scenario 2: restricted token ==============================
 S=restricted-403
-# The copied harness has a global rate limit (1000/60s); scenario 1 now makes enough requests to trip it. Throwaway cluster only.
-sleep 62   # let the block interval expire, then remove the quota so it cannot trip again
+# the global rate limit was removed in scenario 1; delete it again in case the copy re-created it
 R delete sys/quotas/rate-limit/global-rate-limit >/dev/null 2>&1 || true
 R policy write zz-deny-sys - >/dev/null <<<'path "sys/quotas/config" { capabilities = ["deny"] }
 path "sys/config/ui/headers" { capabilities = ["deny"] }

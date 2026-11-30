@@ -113,7 +113,8 @@ All 34 stage-1 tasks are done and published on `main`. Stage 2 is on `feature/16
 | S03 Sentinel EGP and RGP (CAP-008) | Done (`3188dca`, `f332cf5`) |
 | S04 MFA methods and login enforcement (CAP-009) | Done (`97707a4`) |
 | S05 Auth method configuration (CAP-010) | Done. LDAP, Kubernetes, AWS, JWT/OIDC outside `admin` and token roles are discovered with credentials masked and codified; cert roles are listed for manual review (provider 4.8.0 cannot import them). Variant run covers CAP-010 AC1 to AC7. `spec-check` criteria for CAP-010 move to S07. |
-| S06 to S10 | Pending (S06 ready; S07 to S10 blocked) |
+| S06 Engine configuration (CAP-011) | Done. PKI roles, URLs and issuers, database connections and roles, AWS backend and roles, transit key metadata and SSH roles are discovered without credentials or key material and codified; totp stays mount-only for manual review. The exporter policy denies `sys/config/*`. Variant run covers CAP-011 AC1 to AC8. `spec-check` criteria for CAP-011 move to S07. Known risk: provider 4.8.0 panics on a database connection whose pool settings Vault holds as strings. |
+| S07 to S10 | Pending (S07 ready; S08 to S10 blocked) |
 
 `spec-check` is 51 criteria and its self-test injects 17 faults. The last full `make codify-test`, `make spec-check-selftest` and `make variants` were green at `97707a4`. Resume instructions are in [`HANDOFF.md`](HANDOFF.md) section 0.
 

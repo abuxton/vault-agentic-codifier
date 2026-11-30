@@ -7,10 +7,10 @@ description: >
   codification-* skill), or any write to Vault.
 metadata:
   task: "TASK-011"
-  capability: "CAP-004"
+  capability: "CAP-004, CAP-011"
   role: "vault-expert"
   depends_on: "vault-exporter-setup (TASK-031), discovery-namespaces (TASK-007)"
-  version: "1.0"
+  version: "1.1"
 ---
 
 # Discovery: Secrets Engines (TASK-011, CAP-004 `secrets-engines`)
@@ -25,7 +25,8 @@ metadata:
 Enumerate every secrets engine mount in every namespace discovered by TASK-007
 and capture, per mount: path, type, description, mount options, tuning
 (TTLs, headers, listing visibility) and engine-specific **configuration**.
-Configuration is read; secret **data** never is.
+Configuration is read; secret **data** never is. The exporter policy grants `read` on `+/config/*` and
+`list`/`read` on `keys` and `roles`; it denies `sys/config/*` explicitly, which `+/config/*` would otherwise match.
 
 Doc source (cite in every generated file): `https://developer.hashicorp.com/vault/docs`
 

@@ -25,6 +25,12 @@
       "status": "PASS"
     },
     {
+      "check": "fixture-engine-config",
+      "detail": "pki, database, aws, transit, ssh and totp in admin/app-billing with marker credentials",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
       "check": "discovery",
       "detail": "orchestrator exit 0 (got 0)",
       "scenario": "variant",
@@ -56,19 +62,7 @@
     },
     {
       "check": "CAP-004-AC6",
-      "detail": "pki and database emitted as vault_mount; coverage.md lists them for review",
-      "scenario": "variant",
-      "status": "PASS"
-    },
-    {
-      "check": "CAP-005-AC5",
-      "detail": "admin/platform/sre-team at depth 3 in hierarchy.md, after admin/platform",
-      "scenario": "variant",
-      "status": "PASS"
-    },
-    {
-      "check": "CAP-005-AC3",
-      "detail": "parent before child in namespaces.tf",
+      "detail": "pki and database in admin/platform emitted as vault_mount; coverage.md lists them",
       "scenario": "variant",
       "status": "PASS"
     },
@@ -165,6 +159,54 @@
     {
       "check": "CAP-010-AC1-imports",
       "detail": "every CAP-010 resource has an import block with the verified id",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC1",
+      "detail": "pki emits 2 roles, URL and issuer configuration; no key, certificate or CA bundle resource",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC2",
+      "detail": "database: two connections and a role; the password and the URL userinfo are sensitive variables with no default",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC3",
+      "detail": "aws: backend and role emitted; access key and secret key are sensitive variables with no default",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC4",
+      "detail": "transit: two keys, metadata only; no key version or key bytes",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC5",
+      "detail": "ssh: two roles; no CA key resource",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC6",
+      "detail": "totp (outside the list) is a vault_mount and coverage.md says review manually",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC7",
+      "detail": "every engine resource has an import block with the verified id; the default issuer id is ignored",
+      "scenario": "variant",
+      "status": "PASS"
+    },
+    {
+      "check": "CAP-011-AC8",
+      "detail": "the exporter policy grants only list and read on the engine config, keys and roles paths",
       "scenario": "variant",
       "status": "PASS"
     },
@@ -301,7 +343,7 @@
     },
     {
       "fail": 0,
-      "pass": 31,
+      "pass": 38,
       "scenario": "variant"
     }
   ],

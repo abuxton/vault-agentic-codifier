@@ -20,8 +20,6 @@ metadata:
 > quota or `sys/*` read tools, and it exposes write tools. See `vault-codifier-conventions`
 > section 1. Optional cross-check: Vault MCP `list_mounts` against `sys/mounts`.
 
-This skill discovers all enabled authentication backends, their tuning parameters, and associated role/group configurations across all namespaces. It captures non-sensitive configuration data for Terraform generation (`vault_auth_backend`, `vault_approle_auth_backend_role`, etc.) while strictly preventing any read of credential endpoints.
-
 ## 1. Purpose
 
 Authentication backends control how identities authenticate to Vault. This skill inventories auth mounts across all namespaces, extracts configuration and role definitions (e.g. token policies, TTLs, CIDR restrictions), preserves mount accessors for identity alias resolution (TASK-012), and produces raw payloads in `discovered_terraform/raw/<namespace>/auth_mounts.json`.
@@ -50,37 +48,8 @@ The following non-negotiable governance rules apply:
 
 ## 4. Discovery Process
 
-```
-[Start Auth Mount Discovery]
-       │
-       ▼
-[1. Load Namespaces: Root ("") + entries from namespaces.json]
-       │
-       ▼
-[2. For each namespace (set X-Vault-Namespace)]
-       ├──► [GET /v1/sys/auth (List all mounts)]
-       │       │
-       │       ▼
-       │    [Filter out 'token/' mount]
-       │       │
-       │       ▼
-       │    [For each mount path]
-       │       ├──► [GET /v1/sys/auth/<path>/tune (TTL / tuning)]
-       │       └──► [Read Method-Specific Config]
-       │               ├── approle: LIST roles + GET role/<name> (NO role-id/secret-id)
-       │               ├── oidc/jwt: GET config + LIST roles + GET role/<name>
-       │               ├── ldap: GET config (strip bindpass) + LIST/GET groups + LIST/GET users
-       │               ├── kubernetes: GET config + LIST roles + GET role/<name>
-       │               ├── aws: GET config/client + LIST roles + GET role/<name>
-       │               ├── cert: LIST certs (names only; the provider cannot import cert roles)
-       │               └── fallback: Mark unhandled types as "unsupported"
-       │
-       ▼
-[3. Write discovered_terraform/raw/<namespace>/auth_mounts.json via jq -S]
-       │
-       ▼
-[4. Record coverage into coverage.json & non-200s into run_report.jsonl]
-```
+Per namespace: `GET sys/auth`, skip `token/`, `GET sys/auth/<path>/tune`, then read the method config and roles. Flow and per-method reads: [discovery-flow](references/discovery-flow.md). Write `auth_mounts.json` via `jq -S`, record coverage and non-200s.
+
 ## 10. Stop Conditions & Failure Recovery
 
 - **Warning - Accessor Missing**: If `accessor` is empty on a mount, issue a warning to the run report but continue.
@@ -98,6 +67,7 @@ The following non-negotiable governance rules apply:
 
 Load these when you need the detail; each is moved verbatim from this file.
 
+- [Discovery flow and per-method reads](references/discovery-flow.md)
 - [Exact API & CLI Calls](references/exact-api-cli-calls.md)
 - [Output Schema](references/output-schema.md)
 - [Sensitive Field Stripping Table](references/sensitive-field-stripping-table.md)
