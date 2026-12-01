@@ -98,12 +98,6 @@
       "status": "PASS"
     },
     {
-      "cac": "CAC1-CAC4",
-      "description": "edge-case fixtures on throwaway containers",
-      "stage": "variants",
-      "status": "PASS"
-    },
-    {
       "cac": "-",
       "description": "make -C test smoke-test, after the codifier ran",
       "stage": "smoke-after",

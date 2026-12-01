@@ -41,7 +41,6 @@ Run against http://127.0.0.1:8200. Output generated twice into a scratch directo
 | static-gate | CAC1 | PASS | validate, fmt -check and tflint in every layer |
 | zero-diff | CAC2 | PASS | import into a scratch state; plan exits 0 in every layer |
 | readonly-secrets | CAC3,CAC4 | PASS | audit log read-only and no secrets in output or raw |
-| variants | CAC1-CAC4 | PASS | edge-case fixtures on throwaway containers |
 | smoke-after | - | PASS | make -C test smoke-test, after the codifier ran |
 | harness-unchanged | - | PASS | harness state identical before and after |
 
