@@ -1,0 +1,27 @@
+# Behavioural eval for skills/codification-root-config (CAP-012).
+# config.executor is "mock": a result is HARNESS ONLY and is never agent quality (CAP-012 AC4).
+# For a real run (TASK-S09, owner approval needed) change executor and model; nothing else.
+name: codification-root-config-eval
+description: Happy path and stop condition for codification-root-config, deterministic graders only.
+skill: codification-root-config
+schemaVersion: "1.0"
+version: "1.0"
+config:
+  trials_per_task: 1
+  timeout_seconds: 300
+  parallel: false
+  executor: mock
+  model: claude-sonnet-4.6
+metrics:
+  - name: task_completion
+    weight: 1.0
+    threshold: 1.0
+    description: Both tasks pass every deterministic grader.
+graders:
+  - type: code
+    name: has_output
+    config:
+      assertions:
+        - "len(output) > 0"
+tasks:
+  - "tasks/*.yaml"

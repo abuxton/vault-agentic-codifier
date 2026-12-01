@@ -1,0 +1,18 @@
+id: validation-static-gate-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/validation-static-gate, gate the generated layers. Answer must mention terraform validate and tflint."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "terraform validate"
+    - "tflint"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

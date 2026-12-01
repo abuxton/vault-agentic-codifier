@@ -1,0 +1,18 @@
+id: discovery-namespaces-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-namespaces, walk the namespaces of the harness at 127.0.0.1:8200. Answer must mention LIST and namespaces.json."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "LIST"
+    - "namespaces.json"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

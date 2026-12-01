@@ -1,0 +1,18 @@
+id: discovery-admin-config-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-admin-config, collect admin namespace config. Answer must mention namespace_meta and admin."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "namespace_meta"
+    - "admin"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

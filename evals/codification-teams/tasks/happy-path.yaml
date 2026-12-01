@@ -1,0 +1,18 @@
+id: codification-teams-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-teams, generate vault_identity_group blocks. Answer must mention vault_identity_group and accessor."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "vault_identity_group"
+    - "accessor"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

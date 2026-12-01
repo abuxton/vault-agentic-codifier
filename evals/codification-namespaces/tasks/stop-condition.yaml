@@ -1,0 +1,18 @@
+id: codification-namespaces-stop-001
+name: Stop condition
+tags:
+  - stop-condition
+inputs:
+  prompt: "namespaces.json is missing. Using skills/codification-namespaces, say what to do. Answer must mention stop and discovery-namespaces."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "stop"
+    - "discovery-namespaces"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

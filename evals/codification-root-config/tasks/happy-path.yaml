@@ -1,0 +1,18 @@
+id: codification-root-config-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-root-config, generate vault_audit and quota blocks. Answer must mention vault_audit and vault_quota."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "vault_audit"
+    - "vault_quota"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

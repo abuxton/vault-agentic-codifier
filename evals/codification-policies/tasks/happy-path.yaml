@@ -1,0 +1,18 @@
+id: codification-policies-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-policies, generate vault_policy blocks. Answer must mention vault_policy and import."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "vault_policy"
+    - "import"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

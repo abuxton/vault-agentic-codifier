@@ -1,0 +1,18 @@
+id: codification-teams-stop-001
+name: Stop condition
+tags:
+  - stop-condition
+inputs:
+  prompt: "An accessor cannot be resolved. Using skills/codification-teams, say what to do. Answer must mention stop and accessor."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "stop"
+    - "accessor"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

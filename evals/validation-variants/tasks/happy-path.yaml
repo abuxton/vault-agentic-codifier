@@ -1,0 +1,18 @@
+id: validation-variants-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/validation-variants, run the edge-case fixtures. Answer must mention throwaway and 18200."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "throwaway"
+    - "18200"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

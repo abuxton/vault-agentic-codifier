@@ -32,7 +32,7 @@ Tracking issue: [#16](https://github.com/abuxton/vault-agentic-codifier/issues/1
 | [TASK-S05](https://github.com/abuxton/vault-agentic-codifier/issues/5) | Auth method configuration: variant fixture, discovery, generator | C | CAP-010 | implementation | XL | **Done** |
 | [TASK-S06](https://github.com/abuxton/vault-agentic-codifier/issues/6) | Engine configuration: variant fixture, discovery, generator | C | CAP-011 | implementation | XL | **Done** |
 | [TASK-S07](https://github.com/abuxton/vault-agentic-codifier/issues/7) | Verification extensions (spec-check, verify, variants) | D | CAC8 to CAC10 | test | L | **Done** |
-| [TASK-S08](https://github.com/abuxton/vault-agentic-codifier/issues/8) | Eval suite scaffolding and deterministic graders | E | CAP-012 | test | L | Blocked |
+| [TASK-S08](https://github.com/abuxton/vault-agentic-codifier/issues/8) | Eval suite scaffolding and deterministic graders | E | CAP-012 | test | L | Done |
 | [TASK-S09](https://github.com/abuxton/vault-agentic-codifier/issues/9) | Eval run with a real executor and baseline | E | CAP-012 | test | M | Blocked |
 | [TASK-S10](https://github.com/abuxton/vault-agentic-codifier/issues/10) | Stage-2 docs, traceability and publish | F | N/A | documentation | M | Blocked |
 
@@ -148,14 +148,14 @@ Phases: A foundation, B Enterprise policy and identity, C breadth, D verificatio
 **Type**: test
 **Effort**: L
 **Depends on**: TASK-S07
-**Status**: Blocked
+**Status**: **Done**. `evals/<skill>/` for 23 skills, `scripts/evals.sh`, `make evals`, `make evals-selftest`. Mock executor only (harness only).
 **Description**: Create `waza new eval` suites for the 23 skills, with two tasks each (happy path and stop condition), deterministic graders, scratch working copies, and `make evals`. Validate the suite with the mock executor and label that result "harness only".
 **Acceptance Criteria**:
-- AC: Every skill has an `eval.yaml` with at least one happy-path and one stop-condition task (CAP-012 AC1).
-- AC: Graders are deterministic except where a prompt grader names its judge model (AC2).
-- AC: Evals run on copies; the harness digest is unchanged (AC3).
-- AC: `make evals` runs under the mock executor and exits non-zero on a failed grader (AC8). It is not part of `make codify-test`.
-- AC: No secret, token or licence content appears in any fixture.
+- [x] AC: Every skill has an `eval.yaml` with at least one happy-path and one stop-condition task (CAP-012 AC1).
+- [x] AC: Graders are deterministic except where a prompt grader names its judge model (AC2).
+- [x] AC: Evals run on copies; the harness digest is unchanged (AC3).
+- [x] AC: `make evals` runs under the mock executor and exits non-zero on a failed grader (AC8). It is not part of `make codify-test`.
+- [x] AC: No secret, token or licence content appears in any fixture.
 
 ### TASK-S09: Eval run with a real executor and baseline
 **Capability**: CAP-012

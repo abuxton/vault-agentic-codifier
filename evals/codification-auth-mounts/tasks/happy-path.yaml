@@ -1,0 +1,18 @@
+id: codification-auth-mounts-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-auth-mounts, generate vault_auth_backend blocks. Answer must mention vault_auth_backend and roles."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "vault_auth_backend"
+    - "roles"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

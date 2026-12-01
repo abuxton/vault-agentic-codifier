@@ -1,0 +1,18 @@
+id: discovery-policies-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-policies, list the ACL policies of a namespace. Answer must mention sys/policies/acl and policies.json."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "sys/policies/acl"
+    - "policies.json"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

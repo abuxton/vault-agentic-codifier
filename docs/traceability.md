@@ -28,6 +28,7 @@ Implementing task per capability: each capability has a discovery task and a gen
 | CAP-009 mfa (stage 2) | TASK-S04 (`identity-teams.sh`, `mfa.json`) | TASK-S04 (`codification-teams`) |
 | CAP-010 auth-config (stage 2) | TASK-S05 (`auth-mounts.sh`) | TASK-S05 (`codification-auth-mounts`); variant run AC1 to AC7 |
 | CAP-011 engine-config (stage 2) | TASK-S06 (`secrets-engines.sh`) | TASK-S06 (`codification-secrets-engines`); variant run AC1 to AC8 |
+| CAP-012 skill-evals (stage 2) | `evals/<skill>/` (23 suites, 46 tasks) | TASK-S08: `scripts/evals.sh`, `make evals`, `make evals-selftest`. AC1 to AC3 and AC8 met under the mock executor (harness only). AC4 to AC7 (real executor, baseline, cost record) need TASK-S09 and the owner's approval |
 
 ## 1. Common criteria
 

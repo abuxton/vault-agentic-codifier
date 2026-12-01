@@ -1,0 +1,18 @@
+id: codification-layer-assembly-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-layer-assembly, assemble the layers. Answer must mention assemble.sh and idempotent."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "assemble.sh"
+    - "idempotent"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

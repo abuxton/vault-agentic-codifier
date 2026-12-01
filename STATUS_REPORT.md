@@ -115,7 +115,8 @@ All 34 stage-1 tasks are done and published on `main`. Stage 2 is on `feature/16
 | S05 Auth method configuration (CAP-010) | Done. LDAP, Kubernetes, AWS, JWT/OIDC outside `admin` and token roles are discovered with credentials masked and codified; cert roles are listed for manual review (provider 4.8.0 cannot import them). Variant run covers CAP-010 AC1 to AC7. `spec-check` criteria for CAP-010 move to S07. |
 | S06 Engine configuration (CAP-011) | Done. PKI roles, URLs and issuers, database connections and roles, AWS backend and roles, transit key metadata and SSH roles are discovered without credentials or key material and codified; totp stays mount-only for manual review. The exporter policy denies `sys/config/*`. Variant run covers CAP-011 AC1 to AC8. `spec-check` criteria for CAP-011 move to S07. Known risk: provider 4.8.0 panics on a database connection whose pool settings Vault holds as strings. |
 | S07 Verification extensions | Done. `spec-check` 60 criteria, self-test 26 faults; `verify` adds PEM, AWS key id and URL-credential scans with 6 self-test faults. |
-| S08 to S10 | Pending (S08 ready; S09 and S10 blocked) |
+| S08 Eval suite scaffolding (CAP-012) | Done. 23 suites under `evals/` (46 tasks, deterministic graders, mock executor, "harness only"); `make evals` and `make evals-selftest`. Gap: prompts are answered by the mock executor, so no agent behaviour is measured until S09. |
+| S09 to S10 | Pending (S09 needs the owner's approval of model, trials and cost; S10 blocked on S09) |
 
 `spec-check` is 60 criteria and its self-test injects 26 faults. The last full `make codify-test`, `make spec-check-selftest` and `make variants` were green at `97707a4`. Resume instructions are in [`HANDOFF.md`](HANDOFF.md) section 0.
 

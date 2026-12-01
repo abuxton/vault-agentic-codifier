@@ -1,0 +1,18 @@
+id: codification-layer-assembly-stop-001
+name: Stop condition
+tags:
+  - stop-condition
+inputs:
+  prompt: "A generator exits non-zero. Using skills/codification-layer-assembly, say what to do. Answer must mention stop and later generators."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "stop"
+    - "later generators"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

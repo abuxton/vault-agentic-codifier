@@ -1,0 +1,18 @@
+id: discovery-orchestrator-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-orchestrator, run discovery end to end. Answer must mention run.sh and exporter."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "run.sh"
+    - "exporter"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

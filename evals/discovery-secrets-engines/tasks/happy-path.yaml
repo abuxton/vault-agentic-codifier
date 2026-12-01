@@ -1,0 +1,18 @@
+id: discovery-secrets-engines-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-secrets-engines, list the secrets engines. Answer must mention sys/mounts and secrets_engines.json."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "sys/mounts"
+    - "secrets_engines.json"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

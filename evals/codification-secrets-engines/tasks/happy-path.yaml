@@ -1,0 +1,18 @@
+id: codification-secrets-engines-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-secrets-engines, generate vault_mount blocks. Answer must mention vault_mount and engine config."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "vault_mount"
+    - "engine config"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

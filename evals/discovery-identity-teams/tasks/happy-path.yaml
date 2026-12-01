@@ -1,0 +1,18 @@
+id: discovery-identity-teams-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/discovery-identity-teams, list identity groups and entities. Answer must mention identity/group and identity.json."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "identity/group"
+    - "identity.json"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

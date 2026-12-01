@@ -1,0 +1,18 @@
+id: codification-admin-config-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/codification-admin-config, generate the admin layer. Answer must mention admin_config.json and vault_generic_endpoint."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "admin_config.json"
+    - "vault_generic_endpoint"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed

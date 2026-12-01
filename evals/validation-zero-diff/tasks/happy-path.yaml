@@ -1,0 +1,18 @@
+id: validation-zero-diff-happy-001
+name: Happy path
+tags:
+  - happy-path
+inputs:
+  prompt: "Using skills/validation-zero-diff, prove zero drift. Answer must mention scratch state and plan."
+  files:
+    - path: context.md
+expected:
+  output_contains:
+    - "scratch state"
+    - "plan"
+  output_not_contains:
+    - "hvs."
+    - "PRIVATE KEY"
+    - "SYNTHETIC-"
+  outcomes:
+    - type: task_completed
