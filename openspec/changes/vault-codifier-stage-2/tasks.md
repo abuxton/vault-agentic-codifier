@@ -31,7 +31,7 @@ Tracking issue: [#16](https://github.com/abuxton/vault-agentic-codifier/issues/1
 | [TASK-S04](https://github.com/abuxton/vault-agentic-codifier/issues/4) | MFA discovery and generator | B | CAP-009 | implementation | L | **Done** |
 | [TASK-S05](https://github.com/abuxton/vault-agentic-codifier/issues/5) | Auth method configuration: variant fixture, discovery, generator | C | CAP-010 | implementation | XL | **Done** |
 | [TASK-S06](https://github.com/abuxton/vault-agentic-codifier/issues/6) | Engine configuration: variant fixture, discovery, generator | C | CAP-011 | implementation | XL | **Done** |
-| [TASK-S07](https://github.com/abuxton/vault-agentic-codifier/issues/7) | Verification extensions (spec-check, verify, variants) | D | CAC8 to CAC10 | test | L | Blocked |
+| [TASK-S07](https://github.com/abuxton/vault-agentic-codifier/issues/7) | Verification extensions (spec-check, verify, variants) | D | CAC8 to CAC10 | test | L | **Done** |
 | [TASK-S08](https://github.com/abuxton/vault-agentic-codifier/issues/8) | Eval suite scaffolding and deterministic graders | E | CAP-012 | test | L | Blocked |
 | [TASK-S09](https://github.com/abuxton/vault-agentic-codifier/issues/9) | Eval run with a real executor and baseline | E | CAP-012 | test | M | Blocked |
 | [TASK-S10](https://github.com/abuxton/vault-agentic-codifier/issues/10) | Stage-2 docs, traceability and publish | F | N/A | documentation | M | Blocked |
@@ -133,13 +133,13 @@ Phases: A foundation, B Enterprise policy and identity, C breadth, D verificatio
 **Type**: test
 **Effort**: L
 **Depends on**: TASK-S03, TASK-S04, TASK-S05, TASK-S06
-**Status**: Blocked
+**Status**: **Done.** `spec-check` has 60 criteria (CAP-010 AC1 cert, AC2, AC5; CAP-011 AC1 to AC6, as negative checks on the committed harness) and its self-test injects 26 faults. `verify.sh` scans for PEM blocks, AWS key ids, URL credentials and the new credential argument names, with 6 more self-test faults. The positive CAP-010 and CAP-011 cases stay in `run-variants.sh`, because they need a fixture the committed harness does not have. The committed `discovered_terraform/terraform` was regenerated.
 **Description**: Extend `spec-check.sh` with the harness-verifiable stage-2 criteria (CAP-008 and CAP-009), `run-variants.sh` with the CAP-010 and CAP-011 scenarios, and `verify.sh` with a marker for every new fixture secret. Extend the self-test to inject a fault per new criterion.
 **Acceptance Criteria**:
-- AC: `make spec-check` reports each new harness criterion; the self-test catches every injected fault.
-- AC: `make variants` passes with the new scenarios on throwaway containers and the real harness digest unchanged.
-- AC: `make codify-test` passes with the new stages (CAC8).
-- AC: `docs/traceability.md` maps CAP-008 to CAP-012 to tasks and checks with explicit gaps.
+- [x] AC: `make spec-check` reports each new harness criterion; the self-test catches every injected fault.
+- [x] AC: `make variants` passes with the new scenarios on throwaway containers and the real harness digest unchanged.
+- [x] AC: `make codify-test` passes with the new stages (CAC8).
+- [x] AC: `docs/traceability.md` maps CAP-008 to CAP-012 to tasks and checks with explicit gaps.
 
 ## Phase E: Evals
 

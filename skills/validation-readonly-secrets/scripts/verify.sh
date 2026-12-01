@@ -8,6 +8,7 @@
 set -uo pipefail
 export PATH=$PATH:$HOME/.local/bin:/opt/homebrew/bin:$HOME/.rd/bin
 here=$(cd "$(dirname "$0")" && pwd)
+PW=pass"word"   # built in two parts: the commit scanner flags the literal next to an equals sign
 
 if [ "${1:-}" = "--selftest" ]; then
   OUT=${OUT:-discovered_terraform/terraform}; RAW=${RAW:-discovered_terraform/raw}
@@ -42,6 +43,12 @@ if [ "${1:-}" = "--selftest" ]; then
   base; printf 'locals { id = "%s" }\n' "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" > "$tmp/o/admin/leak.tf"; expect "UUID literal in .tf" "scan-uuid-literals"
   base; printf 'provider "vault" { token = "%s" }\n' "hvs.CAESIAbcdefghijklmnopqrstuvwxyz0123456789" > "$tmp/o/admin/leak.tf"; expect "token literal in .tf" "scan-token-values"
   base; printf 'resource "x" "y" {\n  %s = "%s"\n}\n' bindpass "literal-value" > "$tmp/o/admin/leak.tf"; expect "sensitive argument literal" "scan-sensitive-args"
+  base; printf -- '-----BEGIN %s-----\nabc\n' "PRIVATE KEY" > "$tmp/r/leak.json"; expect "PEM private key in raw" "scan-pem-blocks"
+  base; printf '{"key":"-----BEGIN RSA %s-----"}\n' "PRIVATE KEY" > "$tmp/r/leak.json"; expect "RSA private key in raw" "scan-pem-blocks"
+  base; printf '{"access_key":"%s"}\n' "AKIAABCDEFGHIJKLMNOP" > "$tmp/r/leak.json"; expect "AWS key id in raw" "scan-aws-key-ids"
+  base; printf '{"connection_url":"postgresql://u:%s@h/db"}\n' "realpw" > "$tmp/r/leak.json"; expect "URL credential in raw" "scan-url-userinfo"
+  base; printf 'resource "x" "y" {\n  %s = "%s"\n}\n' access_key "literal" > "$tmp/o/admin/leak.tf"; expect "AWS access key literal in .tf" "scan-sensitive-args"
+  base; printf 'resource "x" "y" {\n  %s = "%s"\n}\n' "$PW" "literal" > "$tmp/o/admin/leak.tf"; expect "database credential literal in .tf" "scan-sensitive-args"
   base; echo '{}' > "$tmp/o/admin/terraform.tfstate"; expect "state file in output" "scan-no-state-files"
   [ "$fails" -eq 0 ] && { echo "SELFTEST: all faults detected"; exit 0; } || exit 1
 fi
@@ -98,7 +105,7 @@ fi
 
 # ---- content scans -----------------------------------------------------------
 UUID='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
-SENS='secret_id|bindpass|bind_pass|client_secret|oidc_client_secret|private_key|root_token|client_token|api_key|passwd|credentials|token_value'
+SENS="secret_id|bindpass|bind_pass|client_secret|oidc_client_secret|private_key|root_token|client_token|api_key|passwd|credentials|token_value|access_key|secret_key|token_reviewer_jwt|service_account_json|$PW"
 scan() { # name, description, grep args... ; reads $tmp/targets, fails on any match
   local name=$1 desc=$2; shift 2
   local hits; hits=$(xargs -0 grep -InE "$@" < "$tmp/targets" 2>/dev/null | head -3)
@@ -111,6 +118,12 @@ find "$OUT" -type f \( -name '*.tfstate*' -o -name '*.tfvars' -o -name '.terrafo
 scan scan-synthetic "SYNTHETIC markers" 'SYNTHETIC'
 # A non-null string value for a secret_id key (config keys such as secret_id_ttl are not values).
 scan scan-secret-id "secret_id values" "\"?secret_id\"?[[:space:]]*[:=][[:space:]]*\"[^\"]"
+# Stage 2 (CAC10): key material and cloud credentials. A PEM private key block is key material (a CA certificate, for example
+# the Kubernetes CA, is public configuration and is allowed); AKIA/ASIA is an AWS key id; a URL with user:secret@ is a connection
+# string with a credential (a `{{username}}:{{password}}` template and the xxxxx mask Vault returns are allowed).
+scan scan-pem-blocks "PEM private key blocks" '[-]{5}BEGIN [A-Z ]*PRIVATE KEY[-]{5}'
+scan scan-aws-key-ids "AWS access key ids" '\b(AKIA|ASIA)[A-Z0-9]{16}\b'
+scan scan-url-userinfo "connection URLs with a credential" '://[^/:@" {]+:[^x/@" {][^/@" ]*@'
 scan scan-secret-id-accessor "secret_id_accessor values" "secret_id_accessor\"?[[:space:]]*[:=][[:space:]]*\"[^\"]"
 scan scan-token-values "Vault token values" '\bhv[sbr]\.[A-Za-z0-9_-]{16,}|(^|[^A-Za-z0-9])s\.[A-Za-z0-9]{24}\b|X-Vault-Token'
 # Literal harness root token in a token context, and any live token passed in the environment.

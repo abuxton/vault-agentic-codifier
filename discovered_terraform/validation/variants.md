@@ -41,7 +41,7 @@ Throwaway containers on 127.0.0.1:18200 and :18201; the committed harness on 820
 | variant | CAP-011-AC8 | PASS | the exporter policy grants only list and read on the engine config, keys and roles paths |
 | variant | CAC1 | PASS | static gate exit 0 (got 0) |
 | variant | CAC2 | PASS | zero-diff exit 0 in every layer (got 0); 7 capabilities pass |
-| variant | CAC3+CAC4 | PASS | read-only and no-secrets exit 0 (got 0); 13 checks pass |
+| variant | CAC3+CAC4 | PASS | read-only and no-secrets exit 0 (got 0); 16 checks pass |
 | restricted-403 | CAP-001-AC7a | PASS | run continues and exits 0 despite 403s (got 0) |
 | restricted-403 | CAP-001-AC7b | PASS | run_report.json lists sys/quotas/config and sys/config/ui/headers with status 403 |
 | restricted-403 | token-hygiene | PASS | the token does not appear in the run report or raw payloads |

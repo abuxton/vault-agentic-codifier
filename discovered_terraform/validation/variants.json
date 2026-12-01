@@ -224,7 +224,7 @@
     },
     {
       "check": "CAC3+CAC4",
-      "detail": "read-only and no-secrets exit 0 (got 0); 13 checks pass",
+      "detail": "read-only and no-secrets exit 0 (got 0); 16 checks pass",
       "scenario": "variant",
       "status": "PASS"
     },

@@ -1,6 +1,6 @@
 {
   "counts": {
-    "PASS": 51
+    "PASS": 60
   },
   "results": [
     {
@@ -256,6 +256,51 @@
     {
       "detail": "only admin has MFA objects, so no other namespace gets an MFA file",
       "id": "CAP-009-AC7",
+      "status": "PASS"
+    },
+    {
+      "detail": "no vault_cert_auth_backend_role (provider 4.8.0 cannot import it; coverage.md lists cert roles for review)",
+      "id": "CAP-010-AC1-cert",
+      "status": "PASS"
+    },
+    {
+      "detail": "no bindpass, reviewer JWT, OIDC secret, AWS key or header value is a string literal in any .tf",
+      "id": "CAP-010-AC2",
+      "status": "PASS"
+    },
+    {
+      "detail": "no vault_token resource; coverage.md counts token roles",
+      "id": "CAP-010-AC5",
+      "status": "PASS"
+    },
+    {
+      "detail": "no PKI root, intermediate, issued certificate, CA bundle or private key resource or argument",
+      "id": "CAP-011-AC1",
+      "status": "PASS"
+    },
+    {
+      "detail": "no database password or URL userinfo is a string literal in any .tf",
+      "id": "CAP-011-AC2",
+      "status": "PASS"
+    },
+    {
+      "detail": "no AWS access key or secret key is a string literal in any .tf",
+      "id": "CAP-011-AC3",
+      "status": "PASS"
+    },
+    {
+      "detail": "no transit key block carries key versions, public keys or key material",
+      "id": "CAP-011-AC4",
+      "status": "PASS"
+    },
+    {
+      "detail": "no SSH CA resource (no CA private key)",
+      "id": "CAP-011-AC5",
+      "status": "PASS"
+    },
+    {
+      "detail": "every mount outside kv, pki, database, aws, transit and ssh is listed as review manually or mount only",
+      "id": "CAP-011-AC6",
       "status": "PASS"
     }
   ],

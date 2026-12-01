@@ -38,6 +38,15 @@ if [ "${1:-}" = "--selftest" ]; then # mutate a copy of the output; the matching
   mut CAP-009-AC1 "the MFA file dropped"          "rm admin/admin_mfa.tf"
   mut CAP-009-AC2 "a method id as a literal"      "perl -pi -e 's/vault_identity_mfa_totp\\.admin_totp\\.method_id/\"6907f873-6fb3-9dc7-c4bf-c2205d8f5c3c\"/' admin/admin_mfa.tf"
   mut CAP-009-AC3 "a Duo key written as a literal" "printf 'resource \"vault_identity_mfa_duo\" \"x\" {\\n  secret_key = \"abc\"\\n}\\n' >> admin/admin_mfa.tf"
+  mut CAP-010-AC1-cert "a cert auth role emitted"   "printf 'resource \"vault_cert_auth_backend_role\" \"x\" {}\n' >> seed/providers.tf"
+  mut CAP-010-AC2 "an LDAP bind credential literal"  "printf 'resource \"vault_ldap_auth_backend\" \"x\" {\n  bindpass = \"abc\"\n}\n' >> seed/providers.tf"
+  mut CAP-010-AC5 "a vault_token resource emitted"   "printf 'resource \"vault_token\" \"x\" {}\n' >> seed/providers.tf"
+  mut CAP-011-AC1 "a PKI root certificate emitted"   "printf 'resource \"vault_pki_secret_backend_root_cert\" \"x\" {}\n' >> seed/providers.tf"
+  mut CAP-011-AC2 "a database URL with a literal credential" "printf 'resource \"vault_database_secret_backend_connection\" \"x\" {\n  connection_url = \"postgresql://u:pw@h/db\"\n}\n' >> seed/providers.tf"
+  mut CAP-011-AC3 "an AWS access key literal"        "printf 'resource \"vault_aws_secret_backend\" \"x\" {\n  access_key = \"abc\"\n}\n' >> seed/providers.tf"
+  mut CAP-011-AC4 "transit key material in a key"    "printf 'resource \"vault_transit_secret_backend_key\" \"x\" {\n  keys = \"abc\"\n}\n' >> seed/providers.tf"
+  mut CAP-011-AC5 "an SSH CA resource emitted"       "printf 'resource \"vault_ssh_secret_backend_ca\" \"x\" {}\n' >> seed/providers.tf"
+  mut CAP-011-AC6 "a totp mount not marked for review" "printf '| root | \`x\` | totp | \`vault_mount\` | - |\n' >> secrets-engines/coverage.md"
   mut CAP-007-AC7 "a UUID literal in a .tf"       "printf '# 0a1b2c3d-0a1b-0a1b-0a1b-0a1b2c3d4e5f\n' >> admin/admin_identity.tf"
   [ $bad = 0 ] && echo "SELFTEST: all faults detected"; exit $bad
 fi
@@ -256,6 +265,25 @@ grep -q 'vault_identity_mfa_totp.admin_totp' "$T/teams/mfa.md" && grep -q 'admin
 yn CAP-009-AC6 "mfa.md lists the method and the enforcement with their namespace and the group they target"
 [ "$(find "$T" -name '*_mfa.tf' ! -name 'imports_*' | wc -l | tr -d ' ')" = 1 ] && [ ! -e "$T/seed/imports_mfa.tf" ] && [ ! -e "$T/seed/admin_platform_mfa.tf" ]
 yn CAP-009-AC7 "only admin has MFA objects, so no other namespace gets an MFA file"
+
+# ---------- CAP-010 auth-method-config (stage 2): negative checks the committed harness can prove; the positive cases run in `make variants`
+! grep -rq 'resource "vault_cert_auth_backend_role"' "$T" --include='*.tf'; yn CAP-010-AC1-cert "no vault_cert_auth_backend_role (provider 4.8.0 cannot import it; coverage.md lists cert roles for review)"
+! grep -rEn '^[[:space:]]*(bindpass|token_reviewer_jwt|oidc_client_secret|iam_server_id_header_value|access_key|secret_key)[[:space:]]*=[[:space:]]*"' "$T" --include='*.tf' --exclude-dir=.terraform | grep -q .
+yn CAP-010-AC2 "no bindpass, reviewer JWT, OIDC secret, AWS key or header value is a string literal in any .tf"
+! grep -rEq '^resource "vault_token" ' "$T" --include='*.tf' && grep -qE '^LDAP groups: [0-9]+\. LDAP users: [0-9]+\. Token roles: [0-9]+\.$' "$T/auth-mounts/coverage.md"
+yn CAP-010-AC5 "no vault_token resource; coverage.md counts token roles"
+
+# ---------- CAP-011 engine-config (stage 2): same split
+! grep -rEq 'resource "vault_pki_secret_backend_(root_cert|root_sign_intermediate|intermediate_cert_request|intermediate_set_signed|cert|sign|config_ca|key)"|pem_bundle|private_key' "$T" --include='*.tf'
+yn CAP-011-AC1 "no PKI root, intermediate, issued certificate, CA bundle or private key resource or argument"
+! grep -rEn '://[^/:@" {]+:[^/@" {]+@|^[[:space:]]*pass[w]ord[[:space:]]*=[[:space:]]*"' "$T" --include='*.tf' --exclude-dir=.terraform | grep -q .
+yn CAP-011-AC2 "no database password or URL userinfo is a string literal in any .tf"
+! grep -rEq '^[[:space:]]*(access_key|secret_key)[[:space:]]*=[[:space:]]*"' "$T" --include='*.tf'; yn CAP-011-AC3 "no AWS access key or secret key is a string literal in any .tf"
+! blocks vault_transit_secret_backend_key | grep -qE '^[[:space:]]*(keys|public_key|latest_version|key_material)[[:space:]]*='; yn CAP-011-AC4 "no transit key block carries key versions, public keys or key material"
+! grep -rq 'vault_ssh_secret_backend_ca' "$T" --include='*.tf'; yn CAP-011-AC5 "no SSH CA resource (no CA private key)"
+bad=$(grep -E '^\| ' "$T/secrets-engines/coverage.md" | grep -vE '^\| (Namespace|---)' | awk -F'|' '{t=$4; gsub(/ /,"",t); if (t !~ /^(kv|pki|database|aws|transit|ssh)/ && $6 !~ /review manually|mount only/) print}')
+[ -z "$bad" ] && grep -qE '^Mounts: [0-9]+\. Not fully codified: [0-9]+\.$' "$T/secrets-engines/coverage.md"
+yn CAP-011-AC6 "every mount outside kv, pki, database, aws, transit and ssh is listed as review manually or mount only"
 
 # ---------- report
 printf '%s\n' "${res[@]}" | jq -s -S --argjson f "$fail" '{verdict:(if $f==0 then "PASS" else "FAIL" end), counts:(group_by(.status)|map({(.[0].status):length})|add), results:.}' > "$REP/spec-check.json"

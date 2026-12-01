@@ -83,6 +83,44 @@ path "auth/+/config" {
   capabilities = ["read"]
 }
 
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "auth/token/roles/*" {
+  capabilities = ["read"]
+}
+
 path "+/sys/auth" {
   capabilities = ["read"]
 }
@@ -108,6 +146,44 @@ path "+/auth/+/role/*" {
 }
 
 path "+/auth/+/config" {
+  capabilities = ["read"]
+}
+
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/auth/token/roles/*" {
   capabilities = ["read"]
 }
 
@@ -139,6 +215,44 @@ path "+/+/auth/+/config" {
   capabilities = ["read"]
 }
 
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/+/auth/token/roles/*" {
+  capabilities = ["read"]
+}
+
 path "+/+/+/sys/auth" {
   capabilities = ["read"]
 }
@@ -164,6 +278,44 @@ path "+/+/+/auth/+/role/*" {
 }
 
 path "+/+/+/auth/+/config" {
+  capabilities = ["read"]
+}
+
+# Auth-method configuration beyond `config` and `role` (stage 2, CAP-010): AWS client config, LDAP
+# groups and users, cert roles, token roles. Read and list only; secret fields are masked by discovery.
+path "+/+/+/auth/+/config/client" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/groups" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/groups/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/users" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/users/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/+/certs" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/+/certs/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/auth/token/roles" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/auth/token/roles/*" {
   capabilities = ["read"]
 }
 
@@ -516,11 +668,11 @@ path "sys/internal/ui/feature-flags" {
 # ── Secrets-engine configuration (metadata only, no secret values) ──────────
 # Used by discovery-secrets-engines. KV v2 `<mount>/config` carries only
 # max_versions, cas_required and delete_version_after. The `data/` and
-# `metadata/` paths stay denied below; `config/root` (cloud credentials) and
-# key material paths are deliberately NOT granted.
+# `metadata/` paths stay denied below; key material paths are deliberately NOT granted. `config/*` (TASK-S06, below) adds the AWS root
+# configuration, whose access_key is masked by discovery.
 
 path "+/config" {
-  capabilities = ["read"]
+  capabilities = ["list", "read"]
 }
 
 path "+/config/urls" {
@@ -540,7 +692,7 @@ path "+/roles/*" {
 }
 
 path "+/+/config" {
-  capabilities = ["read"]
+  capabilities = ["list", "read"]
 }
 
 path "+/+/config/urls" {
@@ -560,7 +712,7 @@ path "+/+/roles/*" {
 }
 
 path "+/+/+/config" {
-  capabilities = ["read"]
+  capabilities = ["list", "read"]
 }
 
 path "+/+/+/config/urls" {
@@ -580,7 +732,7 @@ path "+/+/+/roles/*" {
 }
 
 path "+/+/+/+/config" {
-  capabilities = ["read"]
+  capabilities = ["list", "read"]
 }
 
 path "+/+/+/+/config/urls" {
@@ -787,4 +939,77 @@ path "+/+/+/identity/mfa/login-enforcement" {
 
 path "+/+/+/identity/mfa/login-enforcement/*" {
   capabilities = ["read"]
+}
+
+# ── Stage 2 (TASK-S06): secrets-engine configuration ─────────────────────
+# Read and list only. `config/*` covers PKI issuers and cluster, database connections, the AWS root
+# configuration and the SSH CA; `keys` covers transit key metadata. Vault returns the AWS root access_key
+# in clear and the SSH CA public key; discovery masks the first and drops the second. Private keys, CA
+# bundles, issued certificates, `config/root/rotate` and every `sign`, `issue`, `creds` and `export` path
+# stay ungranted. The KV `data/` and `metadata/` denies above are unchanged.
+
+path "+/config/*" {
+  capabilities = ["read"]
+}
+
+path "+/keys" {
+  capabilities = ["list"]
+}
+
+path "+/keys/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/config/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/keys" {
+  capabilities = ["list"]
+}
+
+path "+/+/keys/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/config/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/keys" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/keys/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/+/config/*" {
+  capabilities = ["read"]
+}
+
+path "+/+/+/+/keys" {
+  capabilities = ["list"]
+}
+
+path "+/+/+/+/keys/*" {
+  capabilities = ["read"]
+}
+
+# `+/config/*` above also matches `sys/config/*`. Deny it; the explicit `sys/config/ui/headers` grant is more specific and still wins.
+
+path "sys/config/*" {
+  capabilities = ["deny"]
+}
+
+path "+/sys/config/*" {
+  capabilities = ["deny"]
+}
+
+path "+/+/sys/config/*" {
+  capabilities = ["deny"]
+}
+
+path "+/+/+/sys/config/*" {
+  capabilities = ["deny"]
 }

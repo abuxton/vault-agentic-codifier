@@ -55,5 +55,14 @@ Harness-verifiable acceptance criteria of `specs.md` against the generated Terra
 | CAP-009-AC5 | PASS | the method is imported by its UUID and the enforcement by its name; the UUID is only in imports_mfa.tf |
 | CAP-009-AC6 | PASS | mfa.md lists the method and the enforcement with their namespace and the group they target |
 | CAP-009-AC7 | PASS | only admin has MFA objects, so no other namespace gets an MFA file |
+| CAP-010-AC1-cert | PASS | no vault_cert_auth_backend_role (provider 4.8.0 cannot import it; coverage.md lists cert roles for review) |
+| CAP-010-AC2 | PASS | no bindpass, reviewer JWT, OIDC secret, AWS key or header value is a string literal in any .tf |
+| CAP-010-AC5 | PASS | no vault_token resource; coverage.md counts token roles |
+| CAP-011-AC1 | PASS | no PKI root, intermediate, issued certificate, CA bundle or private key resource or argument |
+| CAP-011-AC2 | PASS | no database password or URL userinfo is a string literal in any .tf |
+| CAP-011-AC3 | PASS | no AWS access key or secret key is a string literal in any .tf |
+| CAP-011-AC4 | PASS | no transit key block carries key versions, public keys or key material |
+| CAP-011-AC5 | PASS | no SSH CA resource (no CA private key) |
+| CAP-011-AC6 | PASS | every mount outside kv, pki, database, aws, transit and ssh is listed as review manually or mount only |
 
-Verdict: **PASS** ({"PASS":51})
+Verdict: **PASS** ({"PASS":60})

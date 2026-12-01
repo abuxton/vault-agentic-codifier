@@ -6,7 +6,7 @@ Maps every acceptance criterion in [`specs.md`](../openspec/changes/vault-brownf
 
 | Check | Command | What it covers |
 |---|---|---|
-| `spec-check` | `make spec-check` (`make spec-check-selftest` injects 17 faults) | 51 harness criteria (40 stage 1, 5 CAP-008, 6 CAP-009), one result per criterion, against the generated output. Report: `discovered_terraform/validation/spec-check.md` |
+| `spec-check` | `make spec-check` (`make spec-check-selftest` injects 26 faults) | 60 harness criteria (40 stage 1, 5 CAP-008, 6 CAP-009, 3 CAP-010, 6 CAP-011), one result per criterion, against the generated output. Report: `discovered_terraform/validation/spec-check.md` |
 | `variants` | `make variants` | 10 criteria that need a fixture the harness lacks (OIDC, userpass, PKI, a nested namespace, a 403 token, an empty cluster) |
 | `zero-diff` | `make zero-diff` | CAC2 and the plan-based criteria: import into a scratch state, `plan -detailed-exitcode` is 0 in every layer |
 | `static-gate` | `make static-gate` | CAC1: `fmt -check`, `validate`, `tflint` |
@@ -41,9 +41,9 @@ Implementing task per capability: each capability has a discovery task and a gen
 | CAC6 naming | TASK-003 | `codify-test` ownership stage (TASK-022, TASK-027) |
 | CAC7 provenance | TASK-004 | `codify-test` ownership stage (TASK-022, TASK-027) |
 
-## 2. Criteria checked by `spec-check` (40)
+## 2. Criteria checked by `spec-check` (49)
 
-Implementing tasks are in the table above. The result for each criterion is in the generated `spec-check.md`; all 40 pass.
+Implementing tasks are in the table above. The result for each criterion is in the generated `spec-check.md`; all 49 pass.
 
 | Capability | Criteria |
 |---|---|
@@ -56,8 +56,10 @@ Implementing tasks are in the table above. The result for each criterion is in t
 | CAP-007 | AC1, AC2, AC3, AC5, AC6, AC7 |
 | CAP-008 (stage 2) | AC1, AC2, AC3, AC4, AC5 |
 | CAP-009 (stage 2) | AC1, AC2, AC3, AC5, AC6, AC7 |
+| CAP-010 (stage 2) | AC1 (cert), AC2, AC5 (negative checks; the positive cases run in `make variants`) |
+| CAP-011 (stage 2) | AC1, AC2, AC3, AC4, AC5, AC6 (negative checks; the positive cases run in `make variants`) |
 
-## 3. Criteria verified by another check (12)
+## 3. Criteria verified by another check (14)
 
 | Criterion | Verified by | Scenario or phase |
 |---|---|---|
@@ -70,6 +72,8 @@ Implementing tasks are in the table above. The result for each criterion is in t
 | CAP-005 AC5 namespace nested deeper than two levels | `variants` (TASK-026) | `variant` CAP-005-AC5 |
 | CAP-006 AC2 lossless policy round trip | `zero-diff` (TASK-024); TASK-009 compared 10 policies byte for byte with the API | policies layer |
 | CAP-006 AC5 dangling policy reference | `variants` (TASK-026) | `variant` CAP-006-AC5 |
+| CAP-010 AC1 to AC7 positive cases (method config, roles, dangling, ownership split, zero diff) | `variants` (TASK-S05) | `variant` CAP-010-AC1 to AC7 |
+| CAP-011 AC1 to AC8 positive cases (engine config, masking, import ids, exporter policy) | `variants` (TASK-S06) | `variant` CAP-011-AC1 to AC8 |
 | CAP-009 AC3 Duo, Okta and PingID key arguments | `variants` (TASK-S04) | `variant` CAP-009-AC3-keys, CAP-009-AC3-nodefault |
 | CAP-009 AC4 no TOTP seed read | `spec-check` CAP-009-AC3 (no generate call in discovery) and `readonly-secrets` (audit log) | harness |
 | CAP-009 AC8 zero diff after import | `zero-diff` (TASK-024); `variants` CAC2 with Duo, Okta, PingID | `teams` layer |

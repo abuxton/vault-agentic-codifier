@@ -50,9 +50,9 @@ definition (an empty cluster) and is used only by `validation-variants`.
 
 Over `terraform/` and `raw/`: no state, plan or tfvars file, no `SYNTHETIC`, no `secret_id` or
 `secret_id_accessor` value, no `hvs.`/`hvb.`/`hvr.` token, no `X-Vault-Token`, no literal root token, no KV v2
-payload shape (`data.data` with `data.metadata`), and the value of `VAULT_TOKEN` or `EXPORTER_TOKEN` when set.
+payload shape (`data.data` with `data.metadata`), no PEM private key block, no AWS key id, no URL with a credential, and the value of `VAULT_TOKEN` or `EXPORTER_TOKEN` when set.
 Over `*.tf` excluding `imports*.tf`: no UUID literal, and no quoted literal on a sensitive argument
-(`bindpass`, `client_secret`, `private_key` and similar). Matches are reported by file and line, not by value.
+(`bindpass`, `client_secret`, `private_key`, `access_key`, `secret_key` and similar). Matches are reported by file and line, not by value.
 Config keys such as `secret_id_ttl` and `secret_id_num_uses` are not values and do not match.
 
 ## References

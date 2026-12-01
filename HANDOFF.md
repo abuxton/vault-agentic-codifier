@@ -1,8 +1,8 @@
 # Handoff Document — terraform-vault-vault-codifier
 
 **Date**: 2026-11-25 (stage 2 in progress; stage 1 section dated 2026-11-26 earlier)
-**Commit**: stage 1 is on `main` at `76bfcd8`. Stage 2 is on `feature/16-stage-2-enterprise-config` (S01 to S06 committed; see `git log`). See section 10.
-**Status**: **Stage 1 (34 of 34 tasks) is done and published.** **Stage 2 is in progress: TASK-S01 to S06 done, TASK-S07 to S10 pending.** `bash skills/codification-layer-assembly/scripts/assemble.sh` regenerates and checks everything. Full numbers are in [`STATUS_REPORT.md`](STATUS_REPORT.md).
+**Commit**: stage 1 is on `main` at `76bfcd8`. Stage 2 is on `feature/16-stage-2-enterprise-config` (S01 to S07 committed; see `git log`). See section 10.
+**Status**: **Stage 1 (34 of 34 tasks) is done and published.** **Stage 2 is in progress: TASK-S01 to S07 done, TASK-S08 to S10 pending.** `bash skills/codification-layer-assembly/scripts/assemble.sh` regenerates and checks everything. Full numbers are in [`STATUS_REPORT.md`](STATUS_REPORT.md).
 
 > **Approach**: the whole deliverable is a set of **agent skills** (`skills/*/SKILL.md`). There is no Python. See §3 for which tool each phase uses and why.
 
@@ -22,12 +22,12 @@ Plan: `openspec/changes/vault-codifier-stage-2/{proposal,specs,design,tasks}.md`
 | TASK-S04 | #4 | MFA methods and login enforcement (CAP-009) | Done, closed | `97707a4` |
 | TASK-S05 | #5 | Auth method configuration (CAP-010) | **Done** (see below) | see `git log` on the branch |
 | TASK-S06 | #6 | Engine configuration (CAP-011) | **Done** (`task-s01-decision.md` section 8) | see `git log` on the branch |
-| TASK-S07 | #7 | Verification extensions | Ready to start (S03 to S06 done) | — |
+| TASK-S07 | #7 | Verification extensions | **Done** | see `git log` on the branch |
 | TASK-S08 | #8 | Waza eval suite scaffolding (mock executor, "harness only") | Blocked | — |
 | TASK-S09 | #9 | Real-executor eval run | Blocked; **needs the owner's approval of model, trials and cost** | — |
 | TASK-S10 | #10 | Docs, traceability, publish | Blocked | — |
 
-Current numbers: `spec-check` has 51 criteria (40 stage 1, 5 CAP-008, 6 CAP-009), the self-test injects 17 faults, the harness has 2 EGP, 2 RGP, 1 TOTP method and 1 login enforcement (all in `admin`). The last full `make codify-test`, `make spec-check-selftest` and `make variants` were green at `97707a4` (nothing that affects them changed in `c67f857`).
+Current numbers: `spec-check` has 60 criteria (40 stage 1, 5 CAP-008, 6 CAP-009, 3 CAP-010, 6 CAP-011), the self-test injects 26 faults, the harness has 2 EGP, 2 RGP, 1 TOTP method and 1 login enforcement (all in `admin`). The last full `make codify-test`, `make spec-check-selftest` and `make variants` were green at `97707a4` (nothing that affects them changed in `c67f857`).
 
 ### Resume commands
 
@@ -76,12 +76,12 @@ Outcome, exporter grants, masking, the cert exception, the `resolve_aws_unique_i
 | `vault_token_auth_backend_role` | `auth/token/roles/<n>`. `token/` is not in `sys/auth`, so read roles from `auth/token/roles`. |
 | JWT and OIDC outside `admin` | `vault_jwt_auth_backend` plus `vault_jwt_auth_backend_role`, with `oidc_client_secret` as a variable and `ignore_changes`. |
 
-**Left for TASK-S07:** `spec-check.sh` criteria and self-test mutations for CAP-010, and `docs/traceability.md` counts.
+**TASK-S07 added** the `spec-check` criteria and self-test faults for CAP-010 and CAP-011.
 
 ### Remaining stage-2 tasks
 
 - **TASK-S06 (#6)**: done. PKI, database, AWS, transit and SSH engine config; outcome in `task-s01-decision.md` section 8. The committed harness needs the new exporter policy: `vault policy write exporter test/terraform/admin/policies/exporter.hcl` (root, harness only). Provider 4.8.0 panics on a database connection whose pool settings Vault holds as strings; see section 8.
-- **TASK-S07 (#7)**: verification extensions in `spec-check`, `verify` and `variants`.
+- **TASK-S07 (#7)**: done (`spec-check` 60 criteria, self-test 26 faults; `verify` scans for PEM, AWS key ids and URL credentials).
 - **TASK-S08 (#8)**: waza eval suite scaffolding with a mock executor labelled "harness only", plus `make evals`.
 - **TASK-S09 (#9)**: needs the owner's approval of model, trials and cost before any real-executor run.
 - **TASK-S10 (#10)**: update the README limits (line 81 still says "EGP, RGP and MFA are not exercised against a live cluster"), `AGENTS.md`, `docs/usage-guide.md`, this file and `STATUS_REPORT.md`; run a whole-history `vault-radar scan repo` in the background; merge the feature into `develop` with `--no-ff`; push.
@@ -363,7 +363,7 @@ Vault Enterprise dev-HA flags required: `-dev-ha -dev-transactional -dev-listen-
 4. ~~TASK-023..027 validation skills~~ and ~~TASK-033 waza fixes~~: done, one commit each.
 5. ~~TASK-028 `AGENTS.md`~~ and ~~TASK-029 README and usage guide~~: done, one commit each.
 6. ~~TASK-030 traceability~~ and ~~TASK-032 publish~~: done.
-7. Follow-ups are two OpenSpec changes. `openspec/changes/vault-codifier-stage-2/` (tracking issue #16; CAP-008 to CAP-012; 10 tasks) is **in progress**: S01 to S06 are done. See section 0. `openspec/changes/vault-codifier-remote-review/` (tracking issue #17; CAP-013: a guarded review on a non-harness cluster, needs the cluster owner's written approval; 5 tasks) is not started. Owners are in `docs/traceability.md` section 6.
+7. Follow-ups are two OpenSpec changes. `openspec/changes/vault-codifier-stage-2/` (tracking issue #16; CAP-008 to CAP-012; 10 tasks) is **in progress**: S01 to S07 are done. See section 0. `openspec/changes/vault-codifier-remote-review/` (tracking issue #17; CAP-013: a guarded review on a non-harness cluster, needs the cluster owner's written approval; 5 tasks) is not started. Owners are in `docs/traceability.md` section 6.
 
 Per-generator recipe that worked seven times: load the raw JSON with `jq`, keep jq programs in single-quoted heredocs (`read -r -d '' PROG <<'JQ'`) and pass values with `--arg`/`--argjson`, call `scaffold-layer.sh` for `versions.tf` and `providers.tf`, write `<ns>_<capability>.tf` and `imports_<capability>.tf`, exit 2 on orphans, duplicate labels or credential fields, run `terraform fmt`, then re-run and diff for idempotence.
 
@@ -412,4 +412,4 @@ Push commands are in section 0. The pre-commit and pre-push hooks run the Vault 
 
 ---
 
-*Updated 2026-11-25 for the stage-2 handoff. Stage 1: 34 of 34 tasks done. Stage 2: S01 to S06 done. Convention: one commit per task.*
+*Updated 2026-11-25 for the stage-2 handoff. Stage 1: 34 of 34 tasks done. Stage 2: S01 to S07 done. Convention: one commit per task.*

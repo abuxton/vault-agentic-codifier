@@ -75,7 +75,7 @@
     },
     {
       "cac": "CAP",
-      "description": "51 harness criteria of specs.md against the generated output",
+      "description": "60 harness criteria of specs.md against the generated output",
       "stage": "spec-check",
       "status": "PASS"
     },
@@ -95,6 +95,12 @@
       "cac": "CAC3,CAC4",
       "description": "audit log read-only and no secrets in output or raw",
       "stage": "readonly-secrets",
+      "status": "PASS"
+    },
+    {
+      "cac": "CAC1-CAC4",
+      "description": "edge-case fixtures on throwaway containers",
+      "stage": "variants",
       "status": "PASS"
     },
     {
